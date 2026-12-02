@@ -7881,43 +7881,68 @@ function openVerifikasiModal(lahanId) {
 
       function loadBerandaWeather(forceRefresh) {
         var box = document.getElementById('berandaWeatherContent');
-        if (forceRefresh && box) {
-          box.innerHTML = '<div class="flex items-center gap-3 text-slate-400 text-xs"><i class="fa-solid fa-circle-notch fa-spin text-emerald-600 text-lg"></i><span>Memperbarui lokasi & cuaca...</span></div>';
+        if (box) {
+          box.innerHTML = '<div class="flex items-center gap-3 text-slate-400 text-xs"><i class="fa-solid fa-circle-notch fa-spin text-emerald-600 text-lg"></i><span>' + (forceRefresh ? 'Memperbarui lokasi terkini & cuaca...' : 'Mendeteksi lokasi terkini & mengambil data cuaca...') + '</span></div>';
+        }
+
+        function resolveAndFetchWeather(lat, lng) {
+          var latFixed = Number(lat).toFixed(4);
+          var lngFixed = Number(lng).toFixed(4);
+          var fallbackLabel = 'Lokasi Terkini (' + latFixed + ', ' + lngFixed + ')';
+          var geoUrl = 'https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + encodeURIComponent(latFixed) + '&longitude=' + encodeURIComponent(lngFixed) + '&localityLanguage=id';
+
+          fetch(geoUrl)
+            .then(function(r) { return r.json(); })
+            .then(function(geo) {
+              var parts = [];
+              if (geo && geo.locality) parts.push(geo.locality);
+              if (geo && geo.city && parts.indexOf(geo.city) === -1) {
+                parts.push(geo.city);
+              } else if (geo && geo.principalSubdivision && parts.indexOf(geo.principalSubdivision) === -1) {
+                parts.push(geo.principalSubdivision);
+              }
+              var areaLabel = parts.length ? parts.join(', ') : fallbackLabel;
+              fetchWeatherByCoords(latFixed, lngFixed, areaLabel);
+            })
+            .catch(function() {
+              fetchWeatherByCoords(latFixed, lngFixed, fallbackLabel);
+            });
+        }
+
+        function fallbackByCurrentIP() {
+          fetch('https://get.geojs.io/v1/ip/geo.json')
+            .then(function(r) { return r.json(); })
+            .then(function(ip) {
+              if (ip && ip.latitude && ip.longitude) {
+                var ipParts = [];
+                if (ip.city) ipParts.push(ip.city);
+                if (ip.region && ipParts.indexOf(ip.region) === -1) ipParts.push(ip.region);
+                var ipLabel = ipParts.length ? ipParts.join(', ') : 'Lokasi Jaringan Terkini';
+                fetchWeatherByCoords(Number(ip.latitude).toFixed(4), Number(ip.longitude).toFixed(4), ipLabel);
+              } else {
+                throw new Error('Lokasi tidak ditemukan');
+              }
+            })
+            .catch(function() {
+              if (box) {
+                box.innerHTML = '<div class="text-xs text-rose-600 flex items-center gap-2"><i class="fa-solid fa-location-crosshairs"></i><span>Gagal mendeteksi lokasi terkini. Aktifkan GPS HP lalu klik <strong>Perbarui Lokasi</strong>.</span></div>';
+              }
+            });
         }
 
         if (navigator.geolocation) {
           navigator.geolocation.getCurrentPosition(
             function(pos) {
-              var lat = pos.coords.latitude.toFixed(4);
-              var lng = pos.coords.longitude.toFixed(4);
-              var fallbackLabel = 'Lokasi Perangkat (' + lat + ', ' + lng + ')';
-              var geoUrl = 'https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lng) + '&localityLanguage=id';
-
-              fetch(geoUrl)
-                .then(function(r) { return r.json(); })
-                .then(function(geo) {
-                  var parts = [];
-                  if (geo && geo.locality) parts.push(geo.locality);
-                  if (geo && geo.city && parts.indexOf(geo.city) === -1) {
-                    parts.push(geo.city);
-                  } else if (geo && geo.principalSubdivision && parts.indexOf(geo.principalSubdivision) === -1) {
-                    parts.push(geo.principalSubdivision);
-                  }
-                  var areaLabel = parts.length ? parts.join(', ') : fallbackLabel;
-                  fetchWeatherByCoords(lat, lng, areaLabel);
-                })
-                .catch(function() {
-                  fetchWeatherByCoords(lat, lng, fallbackLabel);
-                });
+              resolveAndFetchWeather(pos.coords.latitude, pos.coords.longitude);
             },
             function() {
-              // Fallback default ke Temanggung jika izin GPS ditolak
-              fetchWeatherByCoords(-7.3167, 110.1750, 'Temanggung (Lokasi Default)');
+              // Jika GPS gagal/ditolak, tetap deteksi lokasi terkini via jaringan (bukan default Temanggung)
+              fallbackByCurrentIP();
             },
-            { enableHighAccuracy: false, timeout: 8000 }
+            { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
           );
         } else {
-          fetchWeatherByCoords(-7.3167, 110.1750, 'Temanggung (Lokasi Default)');
+          fallbackByCurrentIP();
         }
       }
 
