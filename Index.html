@@ -7890,7 +7890,25 @@ function openVerifikasiModal(lahanId) {
             function(pos) {
               var lat = pos.coords.latitude.toFixed(4);
               var lng = pos.coords.longitude.toFixed(4);
-              fetchWeatherByCoords(lat, lng, 'Lokasi Perangkat (' + lat + ', ' + lng + ')');
+              var fallbackLabel = 'Lokasi Perangkat (' + lat + ', ' + lng + ')';
+              var geoUrl = 'https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lng) + '&localityLanguage=id';
+
+              fetch(geoUrl)
+                .then(function(r) { return r.json(); })
+                .then(function(geo) {
+                  var parts = [];
+                  if (geo && geo.locality) parts.push(geo.locality);
+                  if (geo && geo.city && parts.indexOf(geo.city) === -1) {
+                    parts.push(geo.city);
+                  } else if (geo && geo.principalSubdivision && parts.indexOf(geo.principalSubdivision) === -1) {
+                    parts.push(geo.principalSubdivision);
+                  }
+                  var areaLabel = parts.length ? parts.join(', ') : fallbackLabel;
+                  fetchWeatherByCoords(lat, lng, areaLabel);
+                })
+                .catch(function() {
+                  fetchWeatherByCoords(lat, lng, fallbackLabel);
+                });
             },
             function() {
               // Fallback default ke Temanggung jika izin GPS ditolak
