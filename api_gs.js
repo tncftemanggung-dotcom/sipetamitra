@@ -1,134 +1,145 @@
-// api.gs — Router POST untuk jembatan PWA (gas-bridge.js) ke Google Apps Script
-// SIPETA MITRA v5.4 | Pastikan file ini berada di project Apps Script yang sama dengan Code.gs
+/**
+ * api.gs - Versi 5.5.4
+ * API Router untuk SIPETA MITRA (Vercel PWA <-> Google Apps Script)
+ * Sinkron dengan code.gs (9.5.4) & index.html (5.5.4)
+ */
+
+var API_VERSION = '5.5.4';
+
+// Daftar seluruh fungsi di code.gs yang boleh dipanggil oleh frontend Vercel
+var ALLOWED_API_FUNCTIONS = [
+  // Auth & Session
+  'loginUser',
+  'destroySession',
+
+  // Read Data Utama
+  'getAppData',
+
+  // Master Data & Registrasi
+  'saveKoordinator',
+  'savePetani',
+  'saveLahan',
+  'toggleStatusEntity',
+  'saveUser',
+  'saveTrader',
+  'savePenugasanPic',
+
+  // Verifikasi (Lahan & Admin)
+  'saveVerifikasiLahan',
+  'saveVerifikasiAdmin',
+
+  // Logistik Benih & Pembibitan
+  'saveStokOpname',
+  'deleteStokOpname',
+  'saveSerahTerima',
+  'saveDistribusiBenih',
+  'saveSebarBenih',
+  'savePembibitan',
+
+  // Konfigurasi Beranda (Menu Administrator: Jadwal & Info)
+  'saveJadwalTanam',
+  'saveInfoTambahan',
+
+  // Profil & Spesimen Tanda Tangan
+  'updateUserProfilePhoto',
+  'updateUserSignature'
+];
 
 /**
- * Daftar 20 fungsi backend yang diizinkan dipanggil oleh PWA.
- * Fungsi internal & darurat (setupDatabase, hashPassword, uploadBase64ToDrive,
- * resetPasswordAdmin, dll.) sengaja TIDAK dimasukkan demi keamanan.
+ * Endpoint GET: Untuk health-check status API atau fallback GET request
  */
-function getApiHandlers_() {
-  return {
-    // Autentikasi & Sesi
-    loginUser: loginUser,
-    destroySession: destroySession,
+function doGet(e) {
+  var params = (e && e.parameter) ? e.parameter : {};
 
-    // Read Data Utama (termasuk jadwalTanam & infoTambahan)
-    getAppData: getAppData,
+  // Jika ada parameter ?action=status, kembalikan info versi API
+  if (params.action === 'status') {
+    return buildJsonResponse({
+      status: 'online',
+      app: 'SIPETA MITRA API',
+      version: API_VERSION,
+      timestamp: new Date().toISOString()
+    });
+  }
 
-    // Registrasi (Koordinator, Petani, Lahan) & Ubah Status
-    saveKoordinator: saveKoordinator,
-    savePetani: savePetani,
-    saveLahan: saveLahan,
-    toggleStatusEntity: toggleStatusEntity,
+  // Jika dipanggil langsung lewat URL Web App GAS tanpa parameter API, tampilkan HTML bawaan
+  if (typeof HtmlService !== 'undefined' && !params.fn) {
+    return HtmlService.createTemplateFromFile('index')
+      .evaluate()
+      .setTitle('SIPETA MITRA - Sistem Pengelolaan Data Mitra')
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
+      .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no');
+  }
 
-    // Verifikasi Lahan
-    saveVerifikasiLahan: saveVerifikasiLahan,
+  // Eksekusi fungsi jika dikirim via query string (?fn=...&args=...)
+  if (params.fn) {
+    try {
+      var args = params.args ? JSON.parse(params.args) : [];
+      var result = executeApiFunction(params.fn, args);
+      return buildJsonResponse({ success: true, result: result });
+    } catch (err) {
+      return buildJsonResponse({ success: false, error: err.message || String(err) });
+    }
+  }
 
-    // Stok Benih, Serah Terima & Distribusi Benih
-    saveStokOpname: saveStokOpname,
-    deleteStokOpname: deleteStokOpname,
-    saveSerahTerima: saveSerahTerima,
-    saveDistribusiBenih: saveDistribusiBenih,
-
-    // GAP (Sebar Benih & Pembibitan)
-    saveSebarBenih: saveSebarBenih,
-    savePembibitan: savePembibitan,
-
-    // Profil Pengguna (Foto & Spesimen TTD)
-    updateUserProfilePhoto: updateUserProfilePhoto,
-    updateUserSignature: updateUserSignature,
-
-    // Administrator (Pengguna, Trader, Penugasan PIC, Jadwal Tanam, Informasi Tambahan)
-    saveUser: saveUser,
-    saveTrader: saveTrader,
-    savePenugasanPic: savePenugasanPic,
-    saveJadwalTanam: saveJadwalTanam,
-    saveInfoTambahan: saveInfoTambahan
-  };
+  return buildJsonResponse({ status: 'ok', version: API_VERSION });
 }
 
 /**
- * Fungsi yang tidak perlu deduplikasi (read / auth).
- */
-var NON_DEDUP_FUNCTIONS_ = {
-  loginUser: true,
-  destroySession: true,
-  getAppData: true
-};
-
-/**
- * Helper output JSON standar untuk gas-bridge.js
- */
-function jsonOutput_(obj) {
-  return ContentService
-    .createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-/**
- * Entry point HTTP POST dari gas-bridge.js
- * Payload JSON: { fn: string, args: Array, id: string, token: string }
+ * Endpoint POST: Utama untuk jembatan gas-bridge.js dari Vercel
  */
 function doPost(e) {
   try {
     if (!e || !e.postData || !e.postData.contents) {
-      return jsonOutput_({ ok: false, error: 'Request body kosong.' });
+      return buildJsonResponse({
+        success: false,
+        error: 'Payload POST kosong.'
+      });
     }
 
-    var req;
-    try {
-      req = JSON.parse(e.postData.contents);
-    } catch (parseErr) {
-      return jsonOutput_({ ok: false, error: 'Format JSON tidak valid.' });
-    }
+    var payload = JSON.parse(e.postData.contents);
+    var fnName = payload.fn || payload.action || payload.functionName;
+    var args = Array.isArray(payload.args) ? payload.args : (payload.params || []);
 
-    // Validasi opsional PWA_TOKEN (jika diatur di Project Settings > Script Properties)
-    var expectedToken = PropertiesService.getScriptProperties().getProperty('PWA_TOKEN');
-    if (expectedToken && req.token !== expectedToken) {
-      return jsonOutput_({ ok: false, error: 'Unauthorized: token PWA tidak cocok.' });
-    }
+    var result = executeApiFunction(fnName, args);
 
-    var fnName = req.fn;
-    var args = Array.isArray(req.args) ? req.args : [];
-    var reqId = req.id ? String(req.id) : '';
+    return buildJsonResponse({
+      success: true,
+      result: result
+    });
 
-    var handlers = getApiHandlers_();
-    var handler = handlers[fnName];
-
-    if (typeof handler !== 'function') {
-      return jsonOutput_({ ok: false, error: 'Fungsi tidak diizinkan atau tidak ditemukan: ' + fnName });
-    }
-
-    // Deduplikasi untuk operasi tulis (mencegah data ganda saat outbox offline replay)
-    var cache = CacheService.getScriptCache();
-    var dedupKey = (reqId && !NON_DEDUP_FUNCTIONS_[fnName]) ? ('PWA_DEDUP_' + reqId) : '';
-
-    if (dedupKey) {
-      var cachedRes = cache.get(dedupKey);
-      if (cachedRes) {
-        try {
-          return jsonOutput_({ ok: true, result: JSON.parse(cachedRes), deduplicated: true });
-        } catch (ignore) {}
-      }
-    }
-
-    // Eksekusi fungsi target di Code.gs
-    var result = handler.apply(null, args);
-
-    // Simpan hasil sukses ke cache deduplikasi (maksimal 6 jam / 21600 detik)
-    if (dedupKey && result && result.success === true) {
-      try {
-        cache.put(dedupKey, JSON.stringify(result), 21600);
-      } catch (cacheErr) {
-        // Abaikan jika payload hasil terlalu besar untuk CacheService (>100KB)
-      }
-    }
-
-    return jsonOutput_({ ok: true, result: result });
   } catch (err) {
-    return jsonOutput_({
-      ok: false,
-      error: (err && err.message) ? err.message : String(err)
+    return buildJsonResponse({
+      success: false,
+      error: err.message || String(err)
     });
   }
+}
+
+/**
+ * Eksekutor fungsi dengan validasi whitelist
+ */
+function executeApiFunction(fnName, args) {
+  if (!fnName) {
+    throw new Error('Nama fungsi (fn) tidak disertakan dalam request.');
+  }
+
+  if (ALLOWED_API_FUNCTIONS.indexOf(fnName) === -1) {
+    throw new Error('Akses ditolak: Fungsi "' + fnName + '" tidak terdaftar di api.gs v' + API_VERSION);
+  }
+
+  var globalScope = this;
+  if (typeof globalScope[fnName] !== 'function') {
+    throw new Error('Fungsi "' + fnName + '" tidak ditemukan di code.gs.');
+  }
+
+  return globalScope[fnName].apply(globalScope, args);
+}
+
+/**
+ * Helper output JSON standar
+ */
+function buildJsonResponse(data) {
+  return ContentService
+    .createTextOutput(JSON.stringify(data))
+    .setMimeType(ContentService.MimeType.JSON);
 }
