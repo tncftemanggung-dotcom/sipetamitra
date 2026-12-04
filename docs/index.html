@@ -513,7 +513,7 @@
                 </span>
                 <div class="min-w-0">
                   <span class="block text-xs font-bold leading-tight truncate">Verifikasi Admin</span>
-                  <span class="dash-stage-sub block text-[10px] text-amber-600 font-semibold mt-0.5">On Progress</span>
+                  <span class="dash-stage-sub block text-[10px] text-slate-400 font-semibold mt-0.5">Data Lolos</span>
                 </div>
               </button>
 
@@ -760,12 +760,112 @@
             </div>
 
             <!-- PANEL 3: VERIFIKASI ADMIN -->
-            <div id="dashStage_verif_admin" class="dash-stage-panel hidden fade-in">
-              <div class="bg-white p-10 rounded-2xl border border-dashed border-slate-200 flex flex-col items-center justify-center text-center space-y-3">
-                <span class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl"><i class="fa-solid fa-user-check"></i></span>
-                <h3 class="text-base font-bold text-slate-800">Dashboard Verifikasi Admin</h3>
-                <p class="text-xs text-slate-500 max-w-md">Ringkasan metrik dan grafik tahap Verifikasi Admin sedang dalam tahap pengembangan.</p>
-                <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold uppercase">On Progress</span>
+            <div id="dashStage_verif_admin" class="dash-stage-panel hidden space-y-4 fade-in">
+              <!-- 4 METRICS CARDS (ANGKA - DATA LOLOS ADMIN & LUAS VALIDASI) -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- 1. Total Koordinator Lolos Admin -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Koordinator (Lolos)</span>
+                    <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-sm"><i class="fa-solid fa-users"></i></span>
+                  </div>
+                  <div class="mt-3 flex items-baseline gap-2">
+                    <span id="dashVaKoorTotal" class="text-2xl font-bold text-slate-900">0</span>
+                    <span class="text-xs text-slate-400">orang</span>
+                  </div>
+                  <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap justify-between gap-1 text-[11px] text-slate-500">
+                    <span>Petani: <strong id="dashVaKoorPetani" class="text-emerald-600">0</strong></span>
+                    <span>Semi Bakul: <strong id="dashVaKoorSemiBakul" class="text-amber-600">0</strong></span>
+                    <span>Bakul: <strong id="dashVaKoorBakul" class="text-blue-600">0</strong></span>
+                  </div>
+                </div>
+
+                <!-- 2. Total Petani Mitra Lolos Admin -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Petani Mitra (Lolos)</span>
+                    <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm"><i class="fa-solid fa-person-digging"></i></span>
+                  </div>
+                  <div class="mt-3 flex items-baseline gap-2">
+                    <span id="dashVaPetaniTotal" class="text-2xl font-bold text-slate-900">0</span>
+                    <span class="text-xs text-slate-400">petani</span>
+                  </div>
+                  <div class="mt-3 pt-3 border-t border-slate-100 flex justify-between text-xs text-slate-500">
+                    <span>Baru: <strong id="dashVaPetaniBaru" class="text-blue-600">0</strong></span>
+                    <span>Lama: <strong id="dashVaPetaniLama" class="text-slate-700">0</strong></span>
+                  </div>
+                </div>
+
+                <!-- 3. Total Titik/Lahan Lolos Admin -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Titik / Lahan (Lolos)</span>
+                    <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-sm"><i class="fa-solid fa-map-location-dot"></i></span>
+                  </div>
+                  <div class="mt-3 flex items-baseline gap-2">
+                    <span id="dashVaLahanTotal" class="text-2xl font-bold text-slate-900">0</span>
+                    <span class="text-xs text-slate-400">titik</span>
+                  </div>
+                  <div class="mt-3 pt-3 border-t border-slate-100 flex justify-between text-xs text-slate-500">
+                    <span>Baru: <strong id="dashVaLahanBaru" class="text-blue-600">0</strong></span>
+                    <span>Lama: <strong id="dashVaLahanLama" class="text-slate-700">0</strong></span>
+                  </div>
+                </div>
+
+                <!-- 4. Total Luas Validasi Lolos Admin -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Luas Validasi (Lolos)</span>
+                    <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm"><i class="fa-solid fa-chart-area"></i></span>
+                  </div>
+                  <div class="mt-3 flex items-baseline gap-2">
+                    <span id="dashVaLuasTotal" class="text-2xl font-bold text-emerald-700">0.00</span>
+                    <span class="text-xs text-slate-400">Hektare</span>
+                  </div>
+                  <div class="mt-3 pt-3 border-t border-slate-100 flex justify-between text-xs text-slate-500">
+                    <span>Baru: <strong id="dashVaLuasBaru" class="text-blue-600">0.00 Ha</strong></span>
+                    <span>Lama: <strong id="dashVaLuasLama" class="text-slate-700">0.00 Ha</strong></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4 DIAGRAM / CHART CARDS -->
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Chart 1: Sebaran Klaster Petani (Lolos Admin) -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                  <div>
+                    <h3 class="text-sm font-bold text-slate-800">Sebaran Klaster Petani (Lolos)</h3>
+                    <p class="text-[11px] text-slate-400">Berdasarkan klaster dengan luas validasi dominan tiap petani</p>
+                  </div>
+                  <div id="chartVaKlasterPetani" class="space-y-3"></div>
+                </div>
+
+                <!-- Chart 2: Sebaran Klaster Lahan (Lolos Admin) -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                  <div>
+                    <h3 class="text-sm font-bold text-slate-800">Sebaran Klaster Lahan (Lolos)</h3>
+                    <p class="text-[11px] text-slate-400">Berdasarkan proporsi total luas validasi (Ha) per klaster</p>
+                  </div>
+                  <div id="chartVaKlasterLahan" class="space-y-3"></div>
+                </div>
+
+                <!-- Chart 3: Prosentase Lolos / Tidak Lolos Admin -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                  <div>
+                    <h3 class="text-sm font-bold text-slate-800">Prosentase Lolos / Tidak Lolos</h3>
+                    <p class="text-[11px] text-slate-400">Perbandingan hasil verifikasi admin berdasarkan luas validasi (Ha)</p>
+                  </div>
+                  <div id="chartVaStatusLolos" class="space-y-3"></div>
+                </div>
+
+                <!-- Chart 4: Prosentase Reason Tidak Lolos Admin -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                  <div>
+                    <h3 class="text-sm font-bold text-slate-800">Prosentase Reason Tidak Lolos</h3>
+                    <p class="text-[11px] text-slate-400">Distribusi catatan lahan yang tidak lolos verifikasi admin</p>
+                  </div>
+                  <div id="chartVaReasonTidakLolos" class="space-y-3"></div>
+                </div>
               </div>
             </div>
 
@@ -2217,6 +2317,7 @@
             <div class="flex-1">
               <label class="block font-bold text-slate-800 mb-1">Keputusan Status Verifikasi *</label>
               <select id="verifStatus" required onchange="window.SIPETA.toggleCatatanVerifikasi()" class="w-full p-2.5 border border-slate-300 rounded-xl font-bold focus:ring-2 focus:ring-blue-500">
+                <option value="">-- Pilih Status Verifikasi --</option>
                 <option value="LOLOS">LOLOS (Masuk Fase Berikutnya)</option>
                 <option value="TIDAK LOLOS">TIDAK LOLOS (Lahan Ditolak)</option>
               </select>
@@ -2248,6 +2349,41 @@
     </div>
   </div>
 
+  <!-- MODAL EDIT VERIFIKASI ADMIN (PIC / ADMIN ONLY) -->
+  <div id="modalVerifAdmin" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden fade-in">
+      <div class="p-4 bg-slate-900 text-white flex justify-between items-center">
+        <div>
+          <h3 class="text-sm font-bold">Edit Verifikasi Admin</h3>
+          <p id="vaEditKodeLabel" class="text-[11px] text-emerald-400 font-mono font-bold mt-0.5">-</p>
+        </div>
+        <button type="button" onclick="window.SIPETA.closeModal('modalVerifAdmin')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-times"></i></button>
+      </div>
+      <form id="formVerifAdmin" class="p-5 space-y-4 text-xs">
+        <input type="hidden" id="vaEditLahanId">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between">
+          <span class="font-semibold text-slate-600">Standar Luas (Per Klaster):</span>
+          <span id="vaEditStandarBadge" class="font-bold">-</span>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Status Admin *</label>
+          <select id="vaEditStatusAdmin" required class="w-full p-2.5 border border-slate-300 rounded-xl font-bold focus:ring-2 focus:ring-blue-500">
+            <option value="LOLOS">LOLOS</option>
+            <option value="TIDAK LOLOS">TIDAK LOLOS</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Catatan</label>
+          <textarea id="vaEditCatatanAdmin" rows="3" maxlength="255" class="w-full p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500" placeholder="Kosongkan jika LOLOS, atau isi catatan..."></textarea>
+        </div>
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" onclick="window.SIPETA.closeModal('modalVerifAdmin')" class="px-4 py-2 border border-slate-200 rounded-xl text-slate-600 hover:bg-slate-50 font-medium">Batal</button>
+          <button type="submit" id="btnSaveVerifAdmin" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL STOK OPNAME -->
   <div id="modalStokOpname" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden fade-in">
@@ -2259,7 +2395,7 @@
         <input type="hidden" id="soId">
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
           <div class="col-span-2 sm:col-span-3"><label class="font-bold">Identitas *</label><input type="text" id="soIdentitas" required class="w-full p-2 border rounded border-slate-300 uppercase"></div>
-          <div><label class="font-bold">Varietas *</label><select id="soVarietas" required onchange="window.SIPETA.calcStokOpname()" class="w-full p-2 border rounded border-slate-300"><option value="">-- Pilih --</option><option value="K1">K1</option><option value="K2">K2</option><option value="K3">K3</option><option value="K4">K4</option><option value="K5">K5</option><option value="K6">K6</option><option value="K7">K7</option><option value="K8">K8</option><option value="KP">KP</option><option value="KIJO">KIJO</option><option value="PLS">PLS</option></select></div>
+          <div><label class="font-bold">Varietas *</label><select id="soVarietas" required onchange="window.SIPETA.calcStokOpname()" class="w-full p-2 border rounded border-slate-300"><option value="">-- Pilih --</option><option value="K1">K1</option><option value="K2">K2</option><option value="K3">K3</option><option value="K4">K4</option><option value="K5">K5</option><option value="K6">K6</option><option value="K7">K7</option><option value="K8">K8</option><option value="KP">KP</option><option value="Kenongo Ijo">KIJO</option><option value="Pelus">PLS</option></select></div>
           <div><label class="font-bold">Kode Varietas</label><input type="text" id="soKodeVarietas" readonly class="w-full p-2 border bg-slate-100 rounded text-slate-500 font-mono"></div>
           <div><label class="font-bold">Nomor Kemasan</label><input type="text" id="soNomorKemasan" readonly class="w-full p-2 border bg-amber-50 text-amber-800 rounded font-mono font-bold"></div>
           <div><label class="font-bold">Sumber Benih *</label><select id="soSumber" required onchange="window.SIPETA.calcStokOpname()" class="w-full p-2 border rounded border-slate-300"><option value="">-- Pilih --</option><option value="DJRM">DJRM</option><option value="DNS">DNS</option><option value="BLTS">BLTS</option><option value="MRB">MRB</option><option value="PTN">PTN</option></select></div>
@@ -2467,8 +2603,8 @@
               <option value="TIDAK">TIDAK</option>
             </select>
           </div>
-          <div class="sm:col-span-2">
-            <label class="font-bold">Note <span id="sebarNoteReqBadge" class="text-rose-600 hidden">* (Wajib jika TIDAK)</span></label>
+          <div>
+            <label class="font-bold">Note <span id="sebarNoteReqBadge" class="text-rose-600 hidden">*</span></label>
             <select id="sebarNote" disabled class="w-full p-2 border rounded border-slate-300 bg-slate-100">
               <option value="">-- Pilih Note --</option>
               <option value="BELI">BELI</option>
@@ -2476,9 +2612,17 @@
               <option value="BUFFER">BUFFER</option>
             </select>
           </div>
+          <div>
+            <label class="font-bold">Pendampingan Sebar Benih <span id="sebarPendampinganReqBadge" class="text-rose-600">*</span></label>
+            <select id="sebarPendampingan" required onchange="window.SIPETA.onSebarStatusChange()" class="w-full p-2 border rounded border-slate-300 font-bold">
+              <option value="">-- Pilih --</option>
+              <option value="YA">YA</option>
+              <option value="TIDAK">TIDAK</option>
+            </select>
+          </div>
 
           <div>
-            <label class="font-bold">Tanggal Sebar</label>
+            <label class="font-bold">Tanggal Sebar <span class="sebar-wajib-badge text-rose-600">*</span></label>
             <input type="date" id="sebarTanggal" onchange="window.SIPETA.calcSebarPeriode()" class="w-full p-2 border rounded border-slate-300">
           </div>
           <div>
@@ -2486,7 +2630,7 @@
             <input type="text" id="sebarPeriode" readonly class="w-full p-2 border bg-emerald-50 text-emerald-800 rounded font-bold">
           </div>
           <div>
-            <label class="font-bold">Varietas</label>
+            <label class="font-bold">Varietas <span class="sebar-wajib-badge text-rose-600">*</span></label>
             <select id="sebarVarietas" class="w-full p-2 border rounded border-slate-300">
               <option value="">-- Pilih Varietas --</option>
               <option value="K1">K1</option>
@@ -2499,11 +2643,11 @@
           </div>
 
           <div>
-            <label class="font-bold">Luas Media Sebar (m&sup2;)</label>
+            <label class="font-bold">Luas Media Sebar (m&sup2;) <span class="sebar-wajib-badge text-rose-600">*</span></label>
             <input type="number" step="0.01" min="0" id="sebarLuasMedia" class="w-full p-2 border rounded border-slate-300" placeholder="0.00">
           </div>
           <div class="sm:col-span-2">
-            <label class="font-bold">Tag Lokasi (Koordinat)</label>
+            <label class="font-bold">Tag Lokasi (Koordinat) <span class="sebar-pendampingan-badge text-rose-600">*</span></label>
             <div class="flex gap-2">
               <input type="text" id="sebarTagLokasi" readonly class="w-full p-2 border bg-slate-50 rounded border-slate-300 font-mono" placeholder="Klik tombol Ambil Lokasi">
               <button type="button" id="btnGetSebarLoc" onclick="window.SIPETA.getSebarLocation()" class="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-semibold whitespace-nowrap flex items-center gap-1.5">
@@ -2513,7 +2657,7 @@
           </div>
 
           <div class="sm:col-span-3">
-            <label class="font-bold">Foto Sebar (Kamera / Galeri)</label>
+            <label class="font-bold">Foto Sebar (Kamera / Galeri) <span class="sebar-pendampingan-badge text-rose-600">*</span></label>
             <div class="flex items-center gap-3 mt-1">
               <div id="sebarFotoPreview" class="w-14 h-14 rounded-xl overflow-hidden border border-slate-200 flex-none bg-slate-100 flex items-center justify-center text-slate-400">
                 <i class="fa-solid fa-camera"></i>
@@ -2573,9 +2717,27 @@
             <input type="text" id="bibitKlaster" readonly class="w-full p-2 border bg-slate-100 rounded text-slate-700 uppercase">
           </div>
 
+          <!-- LOKASI KUNJUNGAN & KEGIATAN -->
+          <div>
+            <label class="font-bold">Lokasi Kunjungan *</label>
+            <select id="bibitLokasiKunjungan" required onchange="window.SIPETA.onBibitLogicChange()" class="w-full p-2 border rounded border-slate-300 font-bold">
+              <option value="">-- Pilih Lokasi --</option>
+              <option value="LAPANGAN">LAPANGAN</option>
+              <option value="GUDANG">GUDANG</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="font-bold">Kegiatan <span id="bibitKegiatanReq" class="text-rose-600 hidden">*</span></label>
+            <select id="bibitKegiatan" disabled class="w-full p-2 border rounded border-slate-300 bg-slate-100">
+              <option value="">-- Pilih Kegiatan --</option>
+              <option value="PENYALURAN BUFFER">PENYALURAN BUFFER</option>
+              <option value="PENYALURAN PUPUK">PENYALURAN PUPUK</option>
+            </select>
+          </div>
+
           <!-- MODEL & KONDISI PEMBIBITAN -->
           <div>
-            <label class="font-bold">Model Pembibitan *</label>
+            <label class="font-bold">Model Pembibitan <span class="bibit-lapangan-badge text-rose-600">*</span></label>
             <select id="bibitModel" required class="w-full p-2 border rounded border-slate-300">
               <option value="">-- Pilih Model --</option>
               <option value="KONVENSIONAL">KONVENSIONAL</option>
@@ -2584,8 +2746,9 @@
             </select>
           </div>
           <div>
-            <label class="font-bold">Kondisi Pembibitan *</label>
+            <label class="font-bold">Kondisi Pembibitan <span class="bibit-lapangan-badge text-rose-600">*</span></label>
             <select id="bibitKondisi" required onchange="window.SIPETA.onBibitLogicChange()" class="w-full p-2 border rounded border-slate-300 font-bold">
+              <option value="">-- Pilih Kondisi --</option>
               <option value="BERHASIL">BERHASIL</option>
               <option value="SEBAR ULANG">SEBAR ULANG</option>
               <option value="GAGAL">GAGAL</option>
@@ -2603,8 +2766,9 @@
 
           <!-- KESEHATAN BIBIT -->
           <div>
-            <label class="font-bold">Kesehatan Bibit *</label>
+            <label class="font-bold">Kesehatan Bibit <span class="bibit-lapangan-badge text-rose-600">*</span></label>
             <select id="bibitKesehatan" required onchange="window.SIPETA.onBibitLogicChange()" class="w-full p-2 border rounded border-slate-300 font-bold">
+              <option value="">-- Pilih Kesehatan --</option>
               <option value="SEHAT">SEHAT</option>
               <option value="TIDAK SEHAT">TIDAK SEHAT</option>
             </select>
@@ -2642,7 +2806,7 @@
 
           <!-- KESERAGAMAN & KECUKUPAN BIBIT -->
           <div>
-            <label class="font-bold">Keseragaman Bibit *</label>
+            <label class="font-bold">Keseragaman Bibit <span class="bibit-lapangan-badge text-rose-600">*</span></label>
             <select id="bibitSeragam" required onchange="window.SIPETA.onBibitLogicChange()" class="w-full p-2 border rounded border-slate-300 font-bold">
               <option value="SERAGAM">SERAGAM</option>
               <option value="TIDAK SERAGAM">TIDAK SERAGAM</option>
@@ -2659,8 +2823,9 @@
           </div>
 
           <div>
-            <label class="font-bold">Kecukupan Bibit *</label>
+            <label class="font-bold">Kecukupan Bibit <span class="bibit-lapangan-badge text-rose-600">*</span></label>
             <select id="bibitCukup" required onchange="window.SIPETA.onBibitLogicChange()" class="w-full p-2 border rounded border-slate-300 font-bold">
+              <option value="">-- Pilih Kecukupan --</option>
               <option value="CUKUP">CUKUP</option>
               <option value="TIDAK CUKUP">TIDAK CUKUP</option>
             </select>
@@ -2676,7 +2841,7 @@
 
           <!-- FOTO PEMBIBITAN -->
           <div class="sm:col-span-3">
-            <label class="font-bold">Foto Pembibitan (Kamera / Galeri)</label>
+            <label class="font-bold">Foto Pembibitan (Kamera / Galeri) <span class="text-rose-600">*</span></label>
             <div class="flex items-center gap-3 mt-1">
               <div id="bibitFotoPreview" class="w-14 h-14 rounded-xl overflow-hidden border border-slate-200 flex-none bg-slate-100 flex items-center justify-center text-slate-400">
                 <i class="fa-solid fa-camera"></i>
@@ -2973,6 +3138,19 @@
         var date = new Date(d);
         if (isNaN(date.getTime())) return String(d);
         return date.toLocaleDateString('id-ID', { year: 'numeric', month: 'short', day: 'numeric' });
+      }
+
+      function formatLuas(val, petaniId) {
+        var raw = String(val === null || val === undefined ? '' : val).trim().replace(',', '.');
+        if (raw && raw.indexOf(':') === -1 && raw.indexOf('-') === -1 && !isNaN(parseFloat(raw))) {
+          return parseFloat(raw).toFixed(2);
+        }
+        if (petaniId && (raw.indexOf(':') !== -1 || raw.indexOf('-') !== -1)) {
+          var pLahan = (localStore.lahan || []).filter(function(l) { return l.petaniId === petaniId && l.status === 'AKTIF'; });
+          var sumL = pLahan.reduce(function(acc, cur) { return acc + (parseFloat(cur.luasHa) || 0); }, 0);
+          return sumL.toFixed(2);
+        }
+        return '0.00';
       }
 
       function renderAvatarHtml(fotoUrl, sizeClass) {
@@ -3467,6 +3645,115 @@
       var OFFLINE_SAVED_MSG = 'Tersimpan offline. Akan disinkronkan otomatis saat ada internet.';
       var TMP_RE = /^TMP-[0-9A-F]{6}$/;
 
+      // 9c. MODE HYBRID (OPTIMISTIC UI + SINKRONISASI LATAR BELAKANG)
+      var pendingSyncCount = 0;
+
+      function updateHybridBadge() {
+        var badge = document.getElementById('hybridSyncBadge');
+        if (!badge) {
+          badge = document.createElement('div');
+          badge.id = 'hybridSyncBadge';
+          badge.className = 'fixed bottom-16 lg:bottom-4 right-4 z-40 px-3 py-1.5 rounded-full text-[11px] font-bold shadow-lg flex items-center gap-2 transition-all hidden';
+          document.body.appendChild(badge);
+        }
+        if (pendingSyncCount > 0) {
+          badge.className = 'fixed bottom-16 lg:bottom-4 right-4 z-40 px-3 py-1.5 rounded-full text-[11px] font-bold shadow-lg flex items-center gap-2 bg-slate-900 text-emerald-300 border border-emerald-500/40';
+          badge.innerHTML = '<i class="fa-solid fa-cloud-arrow-up fa-beat-fade"></i><span>Menyinkronkan ' + pendingSyncCount + ' data...</span>';
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      function hybridSave(opts) {
+        var list = localStore[opts.listKey] || [];
+        var idField = opts.idField || 'id';
+        var isEdit = Boolean(opts.payload.id);
+        var tempId = isEdit ? opts.payload.id : (opts.payload._tmpId || newTmpId());
+        if (!isEdit) opts.payload._tmpId = tempId;
+
+        var prevSnapshot = null;
+        var targetIndex = -1;
+
+        if (isEdit) {
+          for (var i = 0; i < list.length; i++) {
+            if (list[i][idField] === tempId) {
+              targetIndex = i;
+              prevSnapshot = JSON.parse(JSON.stringify(list[i]));
+              Object.assign(list[i], opts.recordObj);
+              break;
+            }
+          }
+        } else {
+          var newRec = Object.assign({}, opts.recordObj);
+          newRec[idField] = tempId;
+          newRec._pending = true;
+          list.unshift(newRec);
+        }
+
+        // 1. Tutup modal & perbarui tampilan lokal secara instan
+        if (opts.modalId) closeModal(opts.modalId);
+        populateFilterDropdowns();
+        renderCurrentPage();
+        showToast(opts.successMsg || 'Tersimpan lokal. Menyinkronkan ke server...', 'success');
+
+        // 2. Kirim ke server di latar belakang tanpa memanggil loadAllData()
+        pendingSyncCount++;
+        updateHybridBadge();
+
+        gasRun(opts.serverFn, sessionToken, opts.payload).then(function(res) {
+          pendingSyncCount = Math.max(0, pendingSyncCount - 1);
+          updateHybridBadge();
+
+          if (res && res.sessionExpired) {
+            handleSessionExpired();
+            return;
+          }
+          if (res && res.success) {
+            var realData = res.data || {};
+            var realId = realData.id || realData[idField] || tempId;
+            for (var j = 0; j < list.length; j++) {
+              if (list[j][idField] === tempId) {
+                list[j][idField] = realId;
+                delete list[j]._pending;
+                if (realData.foto) list[j].foto = realData.foto;
+                if (realData.Foto_Sebar) list[j].Foto_Sebar = realData.Foto_Sebar;
+                if (realData.Foto_Pembibitan) list[j].Foto_Pembibitan = realData.Foto_Pembibitan;
+                if (realData.Dokumentasi) list[j].Dokumentasi = realData.Dokumentasi;
+                break;
+              }
+            }
+            populateFilterDropdowns();
+            renderCurrentPage();
+            if (res.queued) showToast(OFFLINE_SAVED_MSG, 'warning');
+          } else {
+            // Rollback otomatis jika ditolak server (misal NIK ganda / Kode Seri duplikat)
+            if (isEdit && targetIndex !== -1 && prevSnapshot) {
+              list[targetIndex] = prevSnapshot;
+            } else if (!isEdit) {
+              for (var k = list.length - 1; k >= 0; k--) {
+                if (list[k][idField] === tempId) { list.splice(k, 1); break; }
+              }
+            }
+            populateFilterDropdowns();
+            renderCurrentPage();
+            showToast('Gagal sinkron: ' + (res && res.message ? res.message : 'Ditolak server'), 'error');
+          }
+        }).catch(function(err) {
+          pendingSyncCount = Math.max(0, pendingSyncCount - 1);
+          updateHybridBadge();
+          if (isEdit && targetIndex !== -1 && prevSnapshot) {
+            list[targetIndex] = prevSnapshot;
+          } else if (!isEdit) {
+            for (var k = list.length - 1; k >= 0; k--) {
+              if (list[k][idField] === tempId) { list.splice(k, 1); break; }
+            }
+          }
+          populateFilterDropdowns();
+          renderCurrentPage();
+          showToast('Gagal sinkron: ' + (err.message || 'Koneksi terputus'), 'error');
+        });
+      }
+
       function offlineOverlay(data) {
         if (!window.PWA || !PWA.getOutbox) return Promise.resolve(data);
         return PWA.getOutbox().then(function(items) {
@@ -3481,33 +3768,19 @@
               dst[k] = src[k];
             });
           }
-          var overlayMap = {
-            savePetani: { key: 'petani', idField: 'id', defaultStatus: true },
-            saveLahan: { key: 'lahan', idField: 'id', defaultStatus: true },
-            saveVerifikasiLahan: { key: 'lahan', idField: 'id', defaultStatus: false },
-            saveKoordinator: { key: 'koordinators', idField: 'id', defaultStatus: true },
-            saveStokOpname: { key: 'stokOpname', idField: 'ID_Opname', defaultStatus: false },
-            saveSerahTerima: { key: 'serahTerima', idField: 'ID_SerahTerima', defaultStatus: false },
-            saveDistribusiBenih: { key: 'distribusiBenih', idField: 'ID_Distribusi', defaultStatus: false },
-            saveSebarBenih: { key: 'sebarBenih', idField: 'ID_Sebar', defaultStatus: false, addTimestamp: true },
-            savePembibitan: { key: 'pembibitan', idField: 'ID_Pembibitan', defaultStatus: false, addTimestamp: true }
-          };
           pending.forEach(function(it) {
             var pl = (it.args && it.args[1]) || {};
-            var cfg = overlayMap[it.fn];
-            if (cfg) {
-              if (!Array.isArray(d[cfg.key])) d[cfg.key] = [];
-              var list = d[cfg.key];
-              var row = pl.id ? list.filter(function(x) { return x[cfg.idField] === pl.id; })[0] : null;
+            var list = it.fn === 'savePetani' ? d.petani : (it.fn === 'saveLahan' || it.fn === 'saveVerifikasiLahan') ? d.lahan : it.fn === 'saveKoordinator' ? d.koordinators : null;
+            if (list) {
+              var row = pl.id ? list.filter(function(x) { return x.id === pl.id; })[0] : null;
               if (row) {
                 copyInto(row, pl, false);
               } else if (!pl.id && pl._tmpId) {
                 var n = {};
                 copyInto(n, pl, false);
-                n[cfg.idField] = pl._tmpId;
+                n.id = pl._tmpId;
                 n._pending = true;
-                if (cfg.defaultStatus && !n.status) n.status = 'AKTIF';
-                if (cfg.addTimestamp && !n.Timestamp) n.Timestamp = new Date(it.createdAt || Date.now()).toISOString().slice(0, 10);
+                if (!n.status) n.status = 'AKTIF';
                 list.push(n);
               }
             } else if (it.fn === 'toggleStatusEntity') {
@@ -3540,20 +3813,9 @@
 
       function describePending(it) {
         var pl = (it.args && it.args[1]) || {};
-        var names = {
-          savePetani: 'Petani',
-          saveLahan: 'Lahan',
-          saveKoordinator: 'Koordinator',
-          toggleStatusEntity: 'Ubah status',
-          saveVerifikasiLahan: 'Verifikasi lahan',
-          saveStokOpname: 'Stok Opname',
-          saveSerahTerima: 'Serah Terima',
-          saveDistribusiBenih: 'Distribusi Benih',
-          saveSebarBenih: 'Sebar Benih',
-          savePembibitan: 'Pembibitan'
-        };
+        var names = { savePetani: 'Petani', saveLahan: 'Lahan', saveKoordinator: 'Koordinator', toggleStatusEntity: 'Ubah status', saveVerifikasiLahan: 'Verifikasi lahan' };
         var label = names[it.fn] || it.fn;
-        var what = pl.nama || pl.aliasLahan || pl.Nama_Petani || pl.Identitas || pl.Label_Kemasan || (it.fn === 'saveVerifikasiLahan' ? (localStore.lahan.filter(function(x) { return x.id === pl.id; })[0] || {}).kodeLahan : '') || pl.id || '';
+        var what = pl.nama || pl.aliasLahan || (it.fn === 'saveVerifikasiLahan' ? (localStore.lahan.filter(function(x) { return x.id === pl.id; })[0] || {}).kodeLahan : '') || pl.id || '';
         var kind = it.fn === 'saveVerifikasiLahan' ? '' : it.fn === 'toggleStatusEntity' ? (' → ' + (pl.newStatus || '')) : (pl.id && !TMP_RE.test(pl.id) ? ' (ubah)' : ' (baru)');
         return label + kind + (what ? ': ' + what : '');
       }
@@ -3874,10 +4136,10 @@
         // === 1. RINGKASAN OPERASIONAL ===
         var koorPetani = 0, koorSemiBakul = 0, koorBakul = 0;
         koorAktifList.forEach(function(k) {
-          var prof = String(k.profil || '').toUpperCase();
-          if (prof === 'PETANI') koorPetani++;
-          else if (prof === 'SEMI BAKUL') koorSemiBakul++;
-          else if (prof === 'BAKUL') koorBakul++;
+          var prof = String(k.profil || '').trim().toUpperCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
+          if (prof.indexOf('SEMI') !== -1 && prof.indexOf('BAKUL') !== -1) koorSemiBakul++;
+          else if (prof.indexOf('BAKUL') !== -1) koorBakul++;
+          else if (prof.indexOf('PETANI') !== -1) koorPetani++;
         });
         document.getElementById('dashAktifKoordinator').textContent = koorAktifList.length;
         document.getElementById('dashKoorPetani').textContent = koorPetani;
@@ -4023,10 +4285,10 @@
         var vlKoorList = koorAktifList.filter(function(k) { return vlKoorMap[k.id]; });
         var vlKoorPetani = 0, vlKoorSemiBakul = 0, vlKoorBakul = 0;
         vlKoorList.forEach(function(k) {
-          var prof = String(k.profil || '').toUpperCase();
-          if (prof === 'PETANI') vlKoorPetani++;
-          else if (prof === 'SEMI BAKUL') vlKoorSemiBakul++;
-          else if (prof === 'BAKUL') vlKoorBakul++;
+          var prof = String(k.profil || '').trim().toUpperCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
+          if (prof.indexOf('SEMI') !== -1 && prof.indexOf('BAKUL') !== -1) vlKoorSemiBakul++;
+          else if (prof.indexOf('BAKUL') !== -1) vlKoorBakul++;
+          else if (prof.indexOf('PETANI') !== -1) vlKoorPetani++;
         });
 
         if (document.getElementById('dashVlKoorTotal')) {
@@ -4102,6 +4364,152 @@
           return { label: k, value: reasonMap[k], color: 'bg-rose-500' };
         }).sort(function(a, b) { return b.value - a.value; });
         renderBarChart('chartVlReasonTidakLolos', arrVlReason, vlLahanTidakLolos.length, 'Lahan');
+
+       // === 1C. DASHBOARD VERIFIKASI ADMIN (DATA LOLOS ADMIN & LUAS VALIDASI) ===
+        var vaGroupLuasPerPetani = {};
+        vlLahanLolos.forEach(function(l) {
+          var luasVal = parseFloat(l.luasValidasi);
+          if (isNaN(luasVal) || luasVal <= 0) luasVal = parseFloat(l.luasHa) || 0;
+          var grp = getKlasterGroup(l.klasterValidasi || l.klaster);
+          if (!vaGroupLuasPerPetani[l.petaniId]) vaGroupLuasPerPetani[l.petaniId] = {};
+          vaGroupLuasPerPetani[l.petaniId][grp] = (vaGroupLuasPerPetani[l.petaniId][grp] || 0) + luasVal;
+        });
+
+        var vaLahanLolos = [];
+        var vaLahanTidakLolos = [];
+        vlLahanLolos.forEach(function(l) {
+          var grp = getKlasterGroup(l.klasterValidasi || l.klaster);
+          var totalGrpLuas = Math.round(((vaGroupLuasPerPetani[l.petaniId] && vaGroupLuasPerPetani[l.petaniId][grp]) || 0) * 100) / 100;
+          var isStandarOk = totalGrpLuas > 0.3;
+          var defaultStatus = isStandarOk ? 'LOLOS' : 'TIDAK LOLOS';
+          var stAdmin = l.statusAdmin ? String(l.statusAdmin).trim().toUpperCase() : defaultStatus;
+          var defaultCatatan = stAdmin === 'LOLOS' ? '' : (!isStandarOk ? 'Lahan Kurang' : '');
+          var catAdmin = (l.statusAdmin && l.catatanAdmin !== undefined) ? l.catatanAdmin : defaultCatatan;
+
+          if (stAdmin === 'LOLOS') {
+            vaLahanLolos.push(l);
+          } else {
+            vaLahanTidakLolos.push(Object.assign({}, l, { _catatanAdminResolved: catAdmin }));
+          }
+        });
+
+        var vaPetaniMap = {};
+        var vaLahanBaru = 0, vaLahanLama = 0;
+        var vaLuasTotal = 0, vaLuasBaru = 0, vaLuasLama = 0;
+        var vaKlasterLuasMap = {};
+        var vaPetaniKlasterLuas = {};
+
+        vaLahanLolos.forEach(function(l) {
+          vaPetaniMap[l.petaniId] = true;
+          var luasVal = parseFloat(l.luasValidasi);
+          if (isNaN(luasVal) || luasVal <= 0) luasVal = parseFloat(l.luasHa) || 0;
+
+          vaLuasTotal += luasVal;
+          if (String(l.statusAlas || '').toUpperCase() === 'BARU') {
+            vaLahanBaru++;
+            vaLuasBaru += luasVal;
+          } else {
+            vaLahanLama++;
+            vaLuasLama += luasVal;
+          }
+
+          var klVal = String(l.klasterValidasi || l.klaster || 'LAINNYA').toUpperCase();
+          vaKlasterLuasMap[klVal] = (vaKlasterLuasMap[klVal] || 0) + luasVal;
+
+          if (!vaPetaniKlasterLuas[l.petaniId]) vaPetaniKlasterLuas[l.petaniId] = {};
+          vaPetaniKlasterLuas[l.petaniId][klVal] = (vaPetaniKlasterLuas[l.petaniId][klVal] || 0) + luasVal;
+        });
+
+        var vaPetaniList = petaniAktifList.filter(function(p) { return vaPetaniMap[p.id]; });
+        var vaKoorMap = {};
+        var vaPetaniBaru = 0, vaPetaniLama = 0;
+        vaPetaniList.forEach(function(p) {
+          vaKoorMap[p.koordinatorId] = true;
+          if (String(p.statusPetani || '').toUpperCase() === 'BARU') vaPetaniBaru++; else vaPetaniLama++;
+        });
+
+        var vaKoorList = koorAktifList.filter(function(k) { return vaKoorMap[k.id]; });
+        var vaKoorPetani = 0, vaKoorSemiBakul = 0, vaKoorBakul = 0;
+        vaKoorList.forEach(function(k) {
+          var prof = String(k.profil || '').trim().toUpperCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
+          if (prof.indexOf('SEMI') !== -1 && prof.indexOf('BAKUL') !== -1) vaKoorSemiBakul++;
+          else if (prof.indexOf('BAKUL') !== -1) vaKoorBakul++;
+          else if (prof.indexOf('PETANI') !== -1) vaKoorPetani++;
+        });
+
+        if (document.getElementById('dashVaKoorTotal')) {
+          document.getElementById('dashVaKoorTotal').textContent = vaKoorList.length;
+          document.getElementById('dashVaKoorPetani').textContent = vaKoorPetani;
+          document.getElementById('dashVaKoorSemiBakul').textContent = vaKoorSemiBakul;
+          document.getElementById('dashVaKoorBakul').textContent = vaKoorBakul;
+
+          document.getElementById('dashVaPetaniTotal').textContent = vaPetaniList.length;
+          document.getElementById('dashVaPetaniBaru').textContent = vaPetaniBaru;
+          document.getElementById('dashVaPetaniLama').textContent = vaPetaniLama;
+
+          document.getElementById('dashVaLahanTotal').textContent = vaLahanLolos.length;
+          document.getElementById('dashVaLahanBaru').textContent = vaLahanBaru;
+          document.getElementById('dashVaLahanLama').textContent = vaLahanLama;
+
+          document.getElementById('dashVaLuasTotal').textContent = vaLuasTotal.toFixed(2);
+          document.getElementById('dashVaLuasBaru').textContent = vaLuasBaru.toFixed(2) + ' Ha';
+          document.getElementById('dashVaLuasLama').textContent = vaLuasLama.toFixed(2) + ' Ha';
+        }
+
+        // Chart VA 1: Klaster Petani (Luas Validasi Dominan)
+        var vaKlasterPetaniCount = {};
+        var vaTotalPetaniDom = 0;
+        vaPetaniList.forEach(function(p) {
+          var mapKl = vaPetaniKlasterLuas[p.id];
+          if (!mapKl) return;
+          var domKl = '';
+          var maxLuas = -1;
+          for (var kName in mapKl) {
+            if (mapKl[kName] > maxLuas) {
+              maxLuas = mapKl[kName];
+              domKl = kName;
+            }
+          }
+          if (domKl) {
+            vaKlasterPetaniCount[domKl] = (vaKlasterPetaniCount[domKl] || 0) + 1;
+            vaTotalPetaniDom++;
+          }
+        });
+        var arrVaKlasterPetani = Object.keys(vaKlasterPetaniCount).map(function(k) {
+          return { label: k, value: vaKlasterPetaniCount[k] };
+        }).sort(function(a, b) { return b.value - a.value; });
+        renderBarChart('chartVaKlasterPetani', arrVaKlasterPetani, vaTotalPetaniDom, 'Petani');
+
+        // Chart VA 2: Klaster Lahan (Berdasarkan Luas Validasi)
+        var arrVaKlasterLahan = Object.keys(vaKlasterLuasMap).map(function(k) {
+          return { label: k, value: vaKlasterLuasMap[k] };
+        }).sort(function(a, b) { return b.value - a.value; });
+        renderBarChart('chartVaKlasterLahan', arrVaKlasterLahan, vaLuasTotal, 'Ha');
+
+        // Chart VA 3: Prosentase Lolos / Tidak Lolos Admin (Berdasarkan Luas Validasi)
+        var vaLuasTidakLolos = 0;
+        vaLahanTidakLolos.forEach(function(l) {
+          var luasVal = parseFloat(l.luasValidasi);
+          if (isNaN(luasVal) || luasVal <= 0) luasVal = parseFloat(l.luasHa) || 0;
+          vaLuasTidakLolos += luasVal;
+        });
+        var totalLuasVa = vaLuasTotal + vaLuasTidakLolos;
+        var arrVaStatus = [
+          { label: 'LOLOS', value: vaLuasTotal, color: 'bg-emerald-500' },
+          { label: 'TIDAK LOLOS', value: vaLuasTidakLolos, color: 'bg-rose-500' }
+        ];
+        renderBarChart('chartVaStatusLolos', arrVaStatus, totalLuasVa, 'Ha');
+
+        // Chart VA 4: Prosentase Reason Tidak Lolos Admin
+        var vaReasonMap = {};
+        vaLahanTidakLolos.forEach(function(l) {
+          var rText = String(l._catatanAdminResolved || '').trim().toUpperCase() || 'TANPA CATATAN';
+          vaReasonMap[rText] = (vaReasonMap[rText] || 0) + 1;
+        });
+        var arrVaReason = Object.keys(vaReasonMap).map(function(k) {
+          return { label: k, value: vaReasonMap[k], color: 'bg-rose-500' };
+        }).sort(function(a, b) { return b.value - a.value; });
+        renderBarChart('chartVaReasonTidakLolos', arrVaReason, vaLahanTidakLolos.length, 'Lahan'); 
 
         // === 2. KINERJA ORGANISASI (KUNJUNGAN FIELD FORCE PER BULAN) ===
         var lahanLolosSet = {};
@@ -4545,6 +4953,15 @@
       }
 
  // 14.6 RENDER VERIFIKASI ADMIN (DASAR DATA: PETANI & LAHAN AKTIF + LOLOS VERIFIKASI LAHAN)
+      function getKlasterGroup(klaster) {
+        var k = String(klaster || '').trim().toUpperCase();
+        if (k === 'GUNUNG SINDORO' || k === 'GUNUNG SUMBING' || k === 'TEGAL SINDORO' || k === 'TEGAL SUMBING') return 'I';
+        if (k === 'TOALO') return 'II';
+        if (k === 'KIDULAN') return 'III';
+        if (k === 'SAWAH') return 'IV';
+        return k || 'LAINNYA';
+      }
+
       function renderVerifikasiAdmin() {
         var container = document.getElementById('containerVerifAdminGrouped');
         var emptyEl = document.getElementById('emptyVerifAdmin');
@@ -4553,6 +4970,7 @@
         var kw = (document.getElementById('filterVerifAdminKeyword') ? document.getElementById('filterVerifAdminKeyword').value : '').toLowerCase();
         var trdFilter = document.getElementById('filterVerifAdminTrader') ? document.getElementById('filterVerifAdminTrader').value : '';
         var selectedKoorId = document.getElementById('filterVerifAdminKoordinator') ? document.getElementById('filterVerifAdminKoordinator').value : '';
+        var canEditAdmin = currentUser && (currentUser.role === 'ADMIN' || currentUser.role === 'PIC');
 
         container.innerHTML = '';
 
@@ -4640,8 +5058,13 @@
           petaniUnderKoor.forEach(function(p) {
             var lahanMilikPetani = lahanLolosList.filter(function(l) { return l.petaniId === p.id; });
             var totalLuasPetani = 0;
+            var groupLuasMap = {};
+
             lahanMilikPetani.forEach(function(l) {
-              totalLuasPetani += parseFloat(l.luasValidasi || l.luasHa) || 0;
+              var luasVal = parseFloat(l.luasValidasi || l.luasHa) || 0;
+              totalLuasPetani += luasVal;
+              var grp = getKlasterGroup(l.klasterValidasi || l.klaster);
+              groupLuasMap[grp] = (groupLuasMap[grp] || 0) + luasVal;
             });
 
             bodyKoor +=
@@ -4668,7 +5091,7 @@
                     '<table class="w-full text-left border-collapse text-xs">' +
                       '<thead>' +
                         '<tr class="text-slate-500 font-semibold uppercase tracking-wider border-b border-slate-100 bg-white">' +
-                          '<th class="p-3">Kode Lahan</th><th class="p-3">Nama Lahan</th><th class="p-3">Luas Validasi (Ha)</th><th class="p-3">Klaster Validasi</th><th class="p-3">Kepemilikan</th><th class="p-3">Alas</th><th class="p-3 text-center">Verif Lahan</th>' +
+                          '<th class="p-3">Kode Lahan</th><th class="p-3">Nama Lahan</th><th class="p-3">Luas Validasi (Ha)</th><th class="p-3">Klaster Validasi</th><th class="p-3">Kepemilikan</th><th class="p-3">Alas</th><th class="p-3 text-center">Standar Luas</th><th class="p-3 text-center">Status Admin</th><th class="p-3">Catatan</th><th class="p-3 text-center">Aksi</th>' +
                         '</tr>' +
                       '</thead>' +
                       '<tbody class="divide-y divide-slate-50">';
@@ -4676,7 +5099,26 @@
             lahanMilikPetani.forEach(function(l) {
               var luasShow = parseFloat(l.luasValidasi || l.luasHa) || 0;
               var klasterShow = l.klasterValidasi || l.klaster || '-';
-              var tglVerif = l.tanggalVerifikasi ? String(l.tanggalVerifikasi).slice(0, 10) : '';
+              var grp = getKlasterGroup(klasterShow);
+              var totalGrpLuas = Math.round((groupLuasMap[grp] || 0) * 100) / 100;
+              var isStandarOk = totalGrpLuas > 0.3;
+
+              var standarBadge = isStandarOk
+                ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">OK</span>'
+                : '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold">&lt; 0,3 Ha</span>';
+
+              var defaultStatus = isStandarOk ? 'LOLOS' : 'TIDAK LOLOS';
+              var statusAdmin = l.statusAdmin ? String(l.statusAdmin).toUpperCase() : defaultStatus;
+              var statusAdminBadge = statusAdmin === 'LOLOS'
+                ? '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold">LOLOS</span>'
+                : '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold">TIDAK LOLOS</span>';
+
+              var defaultCatatan = statusAdmin === 'LOLOS' ? '' : (!isStandarOk ? 'Lahan Kurang' : '');
+              var catatanAdmin = (l.statusAdmin && l.catatanAdmin !== undefined) ? l.catatanAdmin : defaultCatatan;
+
+              var aksiBtn = canEditAdmin
+                ? '<button type="button" data-va-edit-admin="' + l.id + '" data-va-standar="' + (isStandarOk ? 'OK' : '< 0,3 Ha') + '" data-va-status="' + escapeHTML(statusAdmin) + '" data-va-catatan="' + escapeHTML(catatanAdmin) + '" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded" title="Edit Status Admin"><i class="fa-solid fa-pen-to-square"></i></button>'
+                : '<span class="text-slate-400 italic text-[10px]">View Only</span>';
 
               bodyKoor +=
                 '<tr class="hover:bg-slate-50 transition">' +
@@ -4686,10 +5128,10 @@
                   '<td class="p-3 text-slate-600">' + escapeHTML(klasterShow) + '</td>' +
                   '<td class="p-3"><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ' + (l.kepemilikan === 'MILIK' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-700') + '">' + escapeHTML(l.kepemilikan) + '</span></td>' +
                   '<td class="p-3 text-slate-600">' + escapeHTML(l.statusAlas) + '</td>' +
-                  '<td class="p-3 text-center">' +
-                    '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold"><i class="fa-solid fa-check mr-1"></i>LOLOS</span>' +
-                    (tglVerif ? '<br><span class="text-[10px] text-slate-400">' + escapeHTML(tglVerif) + '</span>' : '') +
-                  '</td>' +
+                  '<td class="p-3 text-center">' + standarBadge + '</td>' +
+                  '<td class="p-3 text-center">' + statusAdminBadge + '</td>' +
+                  '<td class="p-3 text-slate-600">' + (catatanAdmin ? escapeHTML(catatanAdmin) : '<span class="text-slate-400">-</span>') + '</td>' +
+                  '<td class="p-3 text-center">' + aksiBtn + '</td>' +
                 '</tr>';
             });
 
@@ -4717,6 +5159,15 @@
         if (e.target && (e.target.id === 'filterVerifAdminTrader' || e.target.id === 'filterVerifAdminKoordinator')) {
           renderVerifikasiAdmin();
         }
+        if (e.target && e.target.id === 'vaEditStatusAdmin') {
+          var elCat = document.getElementById('vaEditCatatanAdmin');
+          if (e.target.value === 'LOLOS') {
+            elCat.value = '';
+          } else if (!elCat.value.trim()) {
+            var stBadge = document.getElementById('vaEditStandarBadge').textContent;
+            if (stBadge.indexOf('0,3') !== -1) elCat.value = 'Lahan Kurang';
+          }
+        }
       });
 
       document.addEventListener('click', function(e) {
@@ -4743,6 +5194,43 @@
             lIcon.classList.toggle('fa-chevron-right', isLHidden);
             lIcon.classList.toggle('fa-chevron-down', !isLHidden);
           }
+          return;
+        }
+
+        var editTrigger = e.target.closest('[data-va-edit-admin]');
+        if (editTrigger) {
+          var lahanId = editTrigger.getAttribute('data-va-edit-admin');
+          var lObj = localStore.lahan.find(function(x) { return x.id === lahanId; });
+          if (!lObj) return;
+          var standarText = editTrigger.getAttribute('data-va-standar') || '-';
+          document.getElementById('vaEditLahanId').value = lObj.id;
+          document.getElementById('vaEditKodeLabel').textContent = lObj.kodeLahan + ' - ' + lObj.aliasLahan;
+          var badgeEl = document.getElementById('vaEditStandarBadge');
+          badgeEl.textContent = standarText;
+          badgeEl.className = standarText === 'OK' ? 'font-bold text-emerald-700' : 'font-bold text-rose-600';
+          document.getElementById('vaEditStatusAdmin').value = editTrigger.getAttribute('data-va-status') || 'LOLOS';
+          document.getElementById('vaEditCatatanAdmin').value = editTrigger.getAttribute('data-va-catatan') || '';
+          document.getElementById('modalVerifAdmin').classList.remove('hidden');
+        }
+      });
+
+      document.addEventListener('submit', function(e) {
+        if (e.target && e.target.id === 'formVerifAdmin') {
+          e.preventDefault();
+          var payload = {
+            id: document.getElementById('vaEditLahanId').value,
+            statusAdmin: document.getElementById('vaEditStatusAdmin').value,
+            catatanAdmin: document.getElementById('vaEditCatatanAdmin').value.trim()
+          };
+          hybridSave({
+            listKey: 'lahan',
+            idField: 'id',
+            payload: payload,
+            recordObj: payload,
+            modalId: 'modalVerifAdmin',
+            serverFn: 'saveVerifikasiAdmin',
+            successMsg: 'Status Admin tersimpan & disinkronkan di latar belakang.'
+          });
         }
       });     
 
@@ -4915,7 +5403,7 @@ function openVerifikasiModal(lahanId) {
         document.getElementById('verifKemiringan').value = l.kemiringan || '';
         document.getElementById('verifKetinggian').value = l.ketinggian || '';
 
-        document.getElementById('verifStatus').value = l.statusVerifikasi || 'LOLOS';
+        document.getElementById('verifStatus').value = l.statusVerifikasi || '';
         document.getElementById('verifCatatan').value = l.catatanVerifikasi || '';
         
         // Panggil fungsi toggle untuk memastikan field catatan terbuka jika status = TIDAK LOLOS
@@ -4948,7 +5436,6 @@ function openVerifikasiModal(lahanId) {
         var klasterValidasi = document.getElementById('verifKlasterValidasi').value;
         var statusVerifikasi = document.getElementById('verifStatus').value;
         var catatanVerifikasi = document.getElementById('verifCatatan').value.trim();
-        
         var koordinat = document.getElementById('verifKoordinat').value.trim();
         var irigasi = document.getElementById('verifIrigasi').value;
         var teksturTanah = document.getElementById('verifTekstur').value;
@@ -4957,15 +5444,17 @@ function openVerifikasiModal(lahanId) {
         var ketinggian = document.getElementById('verifKetinggian').value.trim();
         var specSignData = document.getElementById('verifSpecSignData').value;
 
-        // Validasi wajib Catatan jika TIDAK LOLOS
-        if (statusVerifikasi === 'TIDAK LOLOS' && catatanVerifikasi.length === 0) {
-            showToast('Catatan / Alasan penolakan wajib diisi jika status TIDAK LOLOS.', 'warning');
-            return;
+        if (!statusVerifikasi) {
+          showToast('Keputusan Status Verifikasi wajib dipilih terlebih dahulu.', 'warning');
+          return;
         }
-
+        if (statusVerifikasi === 'TIDAK LOLOS' && catatanVerifikasi.length === 0) {
+          showToast('Catatan / Alasan penolakan wajib diisi jika status TIDAK LOLOS.', 'warning');
+          return;
+        }
         if (!specSignData || specSignData.length < 50) {
-            showToast('Spesimen Tanda Tangan PIC belum tersedia. Silakan buat dulu di menu Profil Anda.', 'warning');
-            return;
+          showToast('Spesimen Tanda Tangan PIC belum tersedia. Silakan buat dulu di menu Profil Anda.', 'warning');
+          return;
         }
 
         var payload = {
@@ -4983,28 +5472,14 @@ function openVerifikasiModal(lahanId) {
           tandaTanganPic: specSignData
         };
 
-        var btn = document.getElementById('btnSaveVerifikasi');
-        btn.disabled = true;
-        btn.innerText = 'Menyimpan...';
-
-        gasRun('saveVerifikasiLahan', sessionToken, payload).then(function(res) {
-          btn.disabled = false;
-          btn.innerText = 'Simpan Keputusan';
-          if (res.sessionExpired) {
-            handleSessionExpired();
-            return;
-          }
-          if (res.success) {
-            showToast(res.queued ? OFFLINE_SAVED_MSG : 'Keputusan verifikasi lahan berhasil disimpan.', 'success');
-            closeModal('modalVerifikasi');
-            loadAllData();
-          } else {
-            showToast(res.message, 'error');
-          }
-        }).catch(function(err) {
-          btn.disabled = false;
-          btn.innerText = 'Simpan Keputusan';
-          showToast(err.message, 'error');
+        hybridSave({
+          listKey: 'lahan',
+          idField: 'id',
+          payload: payload,
+          recordObj: Object.assign({}, payload, { tanggalVerifikasi: new Date().toISOString().slice(0, 10) }),
+          modalId: 'modalVerifikasi',
+          serverFn: 'saveVerifikasiLahan',
+          successMsg: 'Keputusan verifikasi tersimpan & disinkronkan di latar belakang.'
         });
       }
 
@@ -5023,10 +5498,7 @@ function openVerifikasiModal(lahanId) {
         var dusun = document.getElementById('koorDusun').value.trim();
         var status = document.getElementById('koorStatusAktif').value;
 
-        if (nik.length !== 16) {
-          showToast('NIK wajib 16 digit angka.', 'warning');
-          return;
-        }
+        if (nik.length !== 16) { showToast('NIK wajib 16 digit angka.', 'warning'); return; }
 
         var isDuplicateKodeSeri = (localStore.koordinators || []).some(function(k) {
           return String(k.traderId) === String(traderId) &&
@@ -5038,11 +5510,10 @@ function openVerifikasiModal(lahanId) {
           return;
         }
 
-        // Pertahankan PIC jika ini mode Edit, buat PIC dari login jika mode Tambah
-        var picValue = "-";
+        var picValue = '-';
         if (id) {
           var existingKoor = localStore.koordinators.find(function(item) { return item.id === id; });
-          picValue = existingKoor ? (existingKoor.pic || "-") : "-";
+          picValue = existingKoor ? (existingKoor.pic || '-') : '-';
         } else {
           picValue = getPicForUser(currentUser);
         }
@@ -5053,29 +5524,14 @@ function openVerifikasiModal(lahanId) {
           foto: document.getElementById('koorFotoBase64').value || ''
         };
 
-        var btn = document.getElementById('btnSaveKoor');
-        btn.disabled = true;
-        btn.innerText = 'Menyimpan...';
-
-        if (!payload.id) payload._tmpId = newTmpId();
-        gasRun('saveKoordinator', sessionToken, payload).then(function(res) {
-          btn.disabled = false;
-          btn.innerText = 'Simpan Data';
-          if (res.sessionExpired) {
-            handleSessionExpired();
-            return;
-          }
-          if (res.success) {
-            showToast(res.queued ? OFFLINE_SAVED_MSG : 'Data Koordinator berhasil disimpan.', 'success');
-            closeModal('modalKoordinator');
-            loadAllData();
-          } else {
-            showToast(res.message, 'error');
-          }
-        }).catch(function(err) {
-          btn.disabled = false;
-          btn.innerText = 'Simpan Data';
-          showToast(err.message, 'error');
+        hybridSave({
+          listKey: 'koordinators',
+          idField: 'id',
+          payload: payload,
+          recordObj: payload,
+          modalId: 'modalKoordinator',
+          serverFn: 'saveKoordinator',
+          successMsg: 'Data Koordinator tersimpan & disinkronkan di latar belakang.'
         });
       }
 
@@ -5097,50 +5553,27 @@ function openVerifikasiModal(lahanId) {
 
         if (!koorId) { showToast('Harap pilih koordinator.', 'warning'); return; }
         if (nik.length !== 16) { showToast('NIK Petani wajib 16 digit.', 'warning'); return; }
-
-        if (isCanvasBlank('canvasPetaniSign')) {
-          showToast('Tanda Tangan Petani wajib diisi.', 'warning');
-          return;
-        }
-        if (isCanvasBlank('canvasFfSign')) {
-          showToast('Tanda Tangan Field Force wajib diisi.', 'warning');
-          return;
-        }
-
-        var canvasPetani = document.getElementById('canvasPetaniSign');
-        var canvasFf = document.getElementById('canvasFfSign');
+        if (isCanvasBlank('canvasPetaniSign')) { showToast('Tanda Tangan Petani wajib diisi.', 'warning'); return; }
+        if (isCanvasBlank('canvasFfSign')) { showToast('Tanda Tangan Field Force wajib diisi.', 'warning'); return; }
 
         var payload = {
           id: id, koordinatorId: koorId, traderId: traderId, nama: nama, alias: alias, nik: nik, noHp: noHp,
           kabupaten: kab, kecamatan: kec, desa: desa, dusun: dusun, statusPetani: statusPetani,
-          permodalan: permodalan, tenagaKerja: tenagaKerja, tandaTanganPetani: canvasPetani.toDataURL(),
-          tandaTanganFieldForce: canvasFf.toDataURL(), status: document.getElementById('petaniStatusAktif').value || 'AKTIF',
+          permodalan: permodalan, tenagaKerja: tenagaKerja,
+          tandaTanganPetani: document.getElementById('canvasPetaniSign').toDataURL(),
+          tandaTanganFieldForce: document.getElementById('canvasFfSign').toDataURL(),
+          status: document.getElementById('petaniStatusAktif').value || 'AKTIF',
           foto: document.getElementById('petaniFotoBase64').value || ''
         };
 
-        var btn = document.getElementById('btnSavePetani');
-        btn.disabled = true;
-        btn.innerText = 'Memproses...';
-
-        if (!payload.id) payload._tmpId = newTmpId();
-        gasRun('savePetani', sessionToken, payload).then(function(res) {
-          btn.disabled = false;
-          btn.innerText = 'Simpan Registrasi';
-          if (res.sessionExpired) {
-            handleSessionExpired();
-            return;
-          }
-          if (res.success) {
-            showToast(res.queued ? OFFLINE_SAVED_MSG : 'Petani mitra berhasil diregistrasi dengan ID: ' + (res.data.id || id), 'success');
-            closeModal('modalPetani');
-            loadAllData();
-          } else {
-            showToast(res.message, 'error');
-          }
-        }).catch(function(err) {
-          btn.disabled = false;
-          btn.innerText = 'Simpan Registrasi';
-          showToast(err.message, 'error');
+        hybridSave({
+          listKey: 'petani',
+          idField: 'id',
+          payload: payload,
+          recordObj: payload,
+          modalId: 'modalPetani',
+          serverFn: 'savePetani',
+          successMsg: 'Data Petani tersimpan & disinkronkan di latar belakang.'
         });
       }
 
@@ -5185,119 +5618,92 @@ function openVerifikasiModal(lahanId) {
           tanamanSebelum: tanamanSebelum, umurTanaman: umurTanaman, ketebalan: ketebalan, status: status
         };
 
-        var btn = document.getElementById('btnSaveLahan');
-        btn.disabled = true;
-        btn.innerText = 'Menyimpan...';
-
-        if (!payload.id) payload._tmpId = newTmpId();
-        gasRun('saveLahan', sessionToken, payload).then(function(res) {
-          btn.disabled = false;
-          btn.innerText = 'Simpan Lahan';
-          if (res.sessionExpired) {
-            handleSessionExpired();
-            return;
-          }
-          if (res.success) {
-            showToast(res.queued ? OFFLINE_SAVED_MSG : 'Data Lahan berhasil disimpan dengan kode: ' + kodeLahan, 'success');
-            closeModal('modalLahan');
-            loadAllData();
-          } else {
-            showToast(res.message, 'error');
-          }
-        }).catch(function(err) {
-          btn.disabled = false;
-          btn.innerText = 'Simpan Lahan';
-          showToast(err.message, 'error');
+        hybridSave({
+          listKey: 'lahan',
+          idField: 'id',
+          payload: payload,
+          recordObj: payload,
+          modalId: 'modalLahan',
+          serverFn: 'saveLahan',
+          successMsg: 'Data Lahan (' + kodeLahan + ') tersimpan & disinkronkan di latar belakang.'
         });
       }
 
       function toggleStatus(entityType, id, newStatus) {
-        if (newStatus === 'AKTIF') {
-          var list = localStore[entityType] || [];
-          var item = list.find(function(x) { return x.id === id; });
-          if (item) {
-            var rules = {
-              koordinators: [
-                { key: 'traderId', label: 'Trader' },
-                { key: 'nama', label: 'Nama Koordinator' },
-                { key: 'nik', label: 'NIK' },
-                { key: 'kodeSeri', label: 'Kode Seri' },
-                { key: 'noHp', label: 'No. HP' },
-                { key: 'profil', label: 'Profil' },
-                { key: 'kabupaten', label: 'Kabupaten' },
-                { key: 'kecamatan', label: 'Kecamatan' },
-                { key: 'desa', label: 'Desa' },
-                { key: 'dusun', label: 'Dusun' }
-              ],
-              petani: [
-                { key: 'koordinatorId', label: 'Koordinator' },
-                { key: 'traderId', label: 'Trader' },
-                { key: 'nama', label: 'Nama Petani' },
-                { key: 'alias', label: 'Nama Alias' },
-                { key: 'nik', label: 'NIK' },
-                { key: 'noHp', label: 'No. HP' },
-                { key: 'kabupaten', label: 'Kabupaten' },
-                { key: 'kecamatan', label: 'Kecamatan' },
-                { key: 'desa', label: 'Desa' },
-                { key: 'dusun', label: 'Dusun' },
-                { key: 'statusPetani', label: 'Status Petani' },
-                { key: 'permodalan', label: 'Permodalan' },
-                { key: 'tenagaKerja', label: 'Tenaga Kerja' }
-              ],
-              lahan: [
-                { key: 'petaniId', label: 'Petani' },
-                { key: 'traderId', label: 'Trader' },
-                { key: 'aliasLahan', label: 'Nama/Alias Lahan' },
-                { key: 'luasHa', label: 'Luas Lahan (Ha)', isNumberGtZero: true },
-                { key: 'kabupaten', label: 'Kabupaten' },
-                { key: 'kecamatan', label: 'Kecamatan' },
-                { key: 'desa', label: 'Desa' },
-                { key: 'dusun', label: 'Dusun' },
-                { key: 'klaster', label: 'Klaster' },
-                { key: 'statusAlas', label: 'Status Alas' },
-                { key: 'kepemilikan', label: 'Kepemilikan Tanah' },
-                { key: 'tanamanSebelum', label: 'Tanaman Sebelumnya' },
-                { key: 'umurTanaman', label: 'Umur Tanaman', isNumberGeZero: true },
-                { key: 'ketebalan', label: 'Ketebalan Tanah' }
-              ]
-            };
+        var list = localStore[entityType] || [];
+        var item = list.find(function(x) { return x.id === id; });
 
-            var missing = [];
-            (rules[entityType] || []).forEach(function(r) {
-              var val = item[r.key];
-              if (r.isNumberGtZero) {
-                if (isNaN(parseFloat(val)) || parseFloat(val) <= 0) missing.push(r.label);
-              } else if (r.isNumberGeZero) {
-                var sNum = (val === null || val === undefined) ? '' : String(val).trim();
-                if (sNum === '' || isNaN(parseFloat(sNum)) || parseFloat(sNum) < 0) missing.push(r.label);
-              } else {
-                var s = (val === null || val === undefined) ? '' : String(val).trim();
-                if (!s || s === '-') missing.push(r.label);
-              }
-            });
+        if (newStatus === 'AKTIF' && item) {
+          var rules = {
+            koordinators: [
+              { key: 'traderId', label: 'Trader' }, { key: 'nama', label: 'Nama Koordinator' }, { key: 'nik', label: 'NIK' },
+              { key: 'kodeSeri', label: 'Kode Seri' }, { key: 'noHp', label: 'No. HP' }, { key: 'profil', label: 'Profil' },
+              { key: 'kabupaten', label: 'Kabupaten' }, { key: 'kecamatan', label: 'Kecamatan' }, { key: 'desa', label: 'Desa' }, { key: 'dusun', label: 'Dusun' }
+            ],
+            petani: [
+              { key: 'koordinatorId', label: 'Koordinator' }, { key: 'traderId', label: 'Trader' }, { key: 'nama', label: 'Nama Petani' },
+              { key: 'alias', label: 'Nama Alias' }, { key: 'nik', label: 'NIK' }, { key: 'noHp', label: 'No. HP' },
+              { key: 'kabupaten', label: 'Kabupaten' }, { key: 'kecamatan', label: 'Kecamatan' }, { key: 'desa', label: 'Desa' }, { key: 'dusun', label: 'Dusun' },
+              { key: 'statusPetani', label: 'Status Petani' }, { key: 'permodalan', label: 'Permodalan' }, { key: 'tenagaKerja', label: 'Tenaga Kerja' }
+            ],
+            lahan: [
+              { key: 'petaniId', label: 'Petani' }, { key: 'traderId', label: 'Trader' }, { key: 'aliasLahan', label: 'Nama/Alias Lahan' },
+              { key: 'luasHa', label: 'Luas Lahan (Ha)', isNumberGtZero: true }, { key: 'kabupaten', label: 'Kabupaten' }, { key: 'kecamatan', label: 'Kecamatan' },
+              { key: 'desa', label: 'Desa' }, { key: 'dusun', label: 'Dusun' }, { key: 'klaster', label: 'Klaster' }, { key: 'statusAlas', label: 'Status Alas' },
+              { key: 'kepemilikan', label: 'Kepemilikan Tanah' }, { key: 'tanamanSebelum', label: 'Tanaman Sebelumnya' },
+              { key: 'umurTanaman', label: 'Umur Tanaman', isNumberGeZero: true }, { key: 'ketebalan', label: 'Ketebalan Tanah' }
+            ]
+          };
 
-            if (missing.length > 0) {
-              showToast('Tidak dapat diaktifkan! Lengkapi data dulu: ' + missing.join(', '), 'warning');
-              return;
+          var missing = [];
+          (rules[entityType] || []).forEach(function(r) {
+            var val = item[r.key];
+            if (r.isNumberGtZero) {
+              if (isNaN(parseFloat(val)) || parseFloat(val) <= 0) missing.push(r.label);
+            } else if (r.isNumberGeZero) {
+              var sNum = (val === null || val === undefined) ? '' : String(val).trim();
+              if (sNum === '' || isNaN(parseFloat(sNum)) || parseFloat(sNum) < 0) missing.push(r.label);
+            } else {
+              var s = (val === null || val === undefined) ? '' : String(val).trim();
+              if (!s || s === '-') missing.push(r.label);
             }
+          });
+          if (missing.length > 0) {
+            showToast('Tidak dapat diaktifkan! Lengkapi data dulu: ' + missing.join(', '), 'warning');
+            return;
           }
         }
 
         if (!confirm('Apakah Anda yakin ingin mengubah status entitas ini menjadi ' + newStatus + '?')) return;
 
+        var oldStatus = item ? item.status : '';
+        if (item) item.status = newStatus;
+        populateFilterDropdowns();
+        renderCurrentPage();
+        showToast('Status diperbarui & disinkronkan di latar belakang.', 'success');
+
+        pendingSyncCount++;
+        updateHybridBadge();
+
         gasRun('toggleStatusEntity', sessionToken, { entityType: entityType, id: id, newStatus: newStatus }).then(function(res) {
-          if (res.sessionExpired) {
-            handleSessionExpired();
-            return;
-          }
-          if (res.success) {
-            showToast(res.queued ? OFFLINE_SAVED_MSG : 'Status berhasil diperbarui.', 'success');
-            loadAllData();
-          } else {
-            showToast(res.message, 'error');
+          pendingSyncCount = Math.max(0, pendingSyncCount - 1);
+          updateHybridBadge();
+          if (res && res.sessionExpired) { handleSessionExpired(); return; }
+          if (!res || !res.success) {
+            if (item) item.status = oldStatus;
+            populateFilterDropdowns();
+            renderCurrentPage();
+            showToast('Gagal ubah status: ' + (res && res.message ? res.message : 'Ditolak server'), 'error');
+          } else if (res.queued) {
+            showToast(OFFLINE_SAVED_MSG, 'warning');
           }
         }).catch(function(err) {
-          showToast(err.message, 'error');
+          pendingSyncCount = Math.max(0, pendingSyncCount - 1);
+          updateHybridBadge();
+          if (item) item.status = oldStatus;
+          populateFilterDropdowns();
+          renderCurrentPage();
+          showToast('Gagal ubah status: ' + err.message, 'error');
         });
       }
 
@@ -5723,7 +6129,7 @@ function openVerifikasiModal(lahanId) {
 
       function togglePopup(popupId) {
         // Tutup popup lain terlebih dahulu
-        var allPopups = ['popupRegMobile', 'popupVerifMobile', 'popupGapMobile', 'popupStokMobile', 'popupAdminMobile'];
+        var allPopups = ['popupRegMobile', 'popupVerifMobile', 'popupGapMobile', 'popupStokMobile'];
         allPopups.forEach(function(id) {
           if (id !== popupId) {
             var p = document.getElementById(id);
@@ -6313,31 +6719,35 @@ function openVerifikasiModal(lahanId) {
       }
 
       function deleteStok(id) {
-        var o = localStore.stokOpname.find(function(x){ return x.ID_Opname === id; });
+        var idx = localStore.stokOpname.findIndex(function(x) { return x.ID_Opname === id; });
+        var o = idx !== -1 ? localStore.stokOpname[idx] : null;
         var label = o ? (o.Identitas + ' (' + o.Kode_Kemasan + ')') : id;
         if (!confirm('Hapus data Stok Opname "' + label + '"? Data yang dihapus tidak dapat dikembalikan.')) return;
 
+        if (idx !== -1) localStore.stokOpname.splice(idx, 1);
+        renderCurrentPage();
+        showToast('Stok Opname dihapus & disinkronkan di latar belakang.', 'success');
+
+        pendingSyncCount++;
+        updateHybridBadge();
+
         gasRun('deleteStokOpname', sessionToken, id).then(function(res) {
-          if (res.sessionExpired) {
-            handleSessionExpired();
-            return;
-          }
-          if (res.success) {
-            showToast('Data Stok Opname berhasil dihapus.', 'success');
-            loadAllData();
-          } else {
-            showToast(res.message, 'error');
+          pendingSyncCount = Math.max(0, pendingSyncCount - 1);
+          updateHybridBadge();
+          if (res && res.sessionExpired) { handleSessionExpired(); return; }
+          if (!res || !res.success) {
+            if (o) localStore.stokOpname.splice(idx, 0, o);
+            renderCurrentPage();
+            showToast('Gagal hapus: ' + (res && res.message ? res.message : 'Ditolak server'), 'error');
           }
         }).catch(function(e) {
-          showToast(e.message, 'error');
+          pendingSyncCount = Math.max(0, pendingSyncCount - 1);
+          updateHybridBadge();
+          if (o) localStore.stokOpname.splice(idx, 0, o);
+          renderCurrentPage();
+          showToast('Gagal hapus: ' + e.message, 'error');
         });
       }
-
-      document.addEventListener('click', function(e) {
-        var btnDel = e.target.closest('[data-delete-stok]');
-        if (!btnDel) return;
-        deleteStok(btnDel.getAttribute('data-delete-stok'));
-      });
 
       function saveStokOpname() {
         var payload = {
@@ -6350,14 +6760,16 @@ function openVerifikasiModal(lahanId) {
           Berat_Awal: document.getElementById('soBeratAwal').value, Tersalur: document.getElementById('soTersalur').value,
           Berat_Akhir: document.getElementById('soBeratAkhir').value, Status_Benih: document.getElementById('soStatus').value
         };
-        var btn = document.getElementById('btnSaveStok'); btn.innerText = 'Menyimpan...'; btn.disabled = true;
-        if (!payload.id) payload._tmpId = newTmpId();
-        gasRun('saveStokOpname', sessionToken, payload).then(function(res) {
-          btn.innerText = 'Simpan Stok'; btn.disabled = false;
-          if (res.sessionExpired) { handleSessionExpired(); return; }
-          if(res.success) { showToast(res.queued ? OFFLINE_SAVED_MSG : 'Stok Opname tersimpan', 'success'); closeModal('modalStokOpname'); loadAllData(); }
-          else showToast(res.message, 'error');
-        }).catch(function(e){ btn.innerText='Simpan Stok'; btn.disabled=false; showToast(e.message, 'error'); });
+
+        hybridSave({
+          listKey: 'stokOpname',
+          idField: 'ID_Opname',
+          payload: payload,
+          recordObj: payload,
+          modalId: 'modalStokOpname',
+          serverFn: 'saveStokOpname',
+          successMsg: 'Stok Opname tersimpan & disinkronkan di latar belakang.'
+        });
       }
 
       function renderSerahTerima() {
@@ -6368,7 +6780,7 @@ function openVerifikasiModal(lahanId) {
           var aksiBtn = canEdit
             ? '<button onclick="window.SIPETA.editSerah(\''+o.ID_SerahTerima+'\')" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded"><i class="fa-solid fa-pen"></i></button>'
             : '<span class="text-[10px] text-slate-400 italic">View Only</span>';
-          tb.innerHTML += '<tr class="hover:bg-slate-50 border-b"><td class="p-3 font-bold">' + escapeHTML(o.Trader) + '</td><td class="p-3 font-mono text-emerald-700 font-bold">' + escapeHTML(o.Label_Kemasan) + '<br><span class="text-[10px] text-slate-400 font-sans">No: ' + escapeHTML(o.Nomor_Kemasan) + '</span></td><td class="p-3">' + escapeHTML(o.Penerima) + '</td><td class="p-3">' + escapeHTML(o.Bruto) + '</td><td class="p-3 text-blue-700 font-bold">' + escapeHTML(o.Konversi_Luas) + '</td><td class="p-3 text-center">' + aksiBtn + '</td></tr>';
+          tb.innerHTML += '<tr class="hover:bg-slate-50 border-b"><td class="p-3 font-bold">' + escapeHTML(o.Trader) + '</td><td class="p-3 font-mono text-emerald-700 font-bold">' + escapeHTML(o.Label_Kemasan) + '<br><span class="text-[10px] text-slate-400 font-sans">No: ' + escapeHTML(o.Nomor_Kemasan) + '</span></td><td class="p-3">' + escapeHTML(o.Penerima) + '</td><td class="p-3">' + escapeHTML(o.Bruto) + '</td><td class="p-3 text-blue-700 font-bold">' + formatLuas(o.Konversi_Luas) + ' Ha</td><td class="p-3 text-center">' + aksiBtn + '</td></tr>';
         });
       }
 
@@ -6435,18 +6847,9 @@ function openVerifikasiModal(lahanId) {
         };
 
         var existingSrt = payload.id ? localStore.serahTerima.find(function(x){ return x.ID_SerahTerima === payload.id; }) : null;
-        if (isCanvasBlank('canvasTtdPic') && !(existingSrt && existingSrt.TTD_PIC)) {
-          showToast('Tanda Tangan PIC wajib diisi.', 'warning');
-          return;
-        }
-        if (isCanvasBlank('canvasTtdPen') && !(existingSrt && existingSrt.TTD_Penerima)) {
-          showToast('Tanda Tangan Penerima wajib diisi.', 'warning');
-          return;
-        }
-        if (isCanvasBlank('canvasTtdSah') && !(existingSrt && existingSrt.TTD_Pengesahan)) {
-          showToast('Tanda Tangan Pengesahan wajib diisi.', 'warning');
-          return;
-        }
+        if (isCanvasBlank('canvasTtdPic') && !(existingSrt && existingSrt.TTD_PIC)) { showToast('Tanda Tangan PIC wajib diisi.', 'warning'); return; }
+        if (isCanvasBlank('canvasTtdPen') && !(existingSrt && existingSrt.TTD_Penerima)) { showToast('Tanda Tangan Penerima wajib diisi.', 'warning'); return; }
+        if (isCanvasBlank('canvasTtdSah') && !(existingSrt && existingSrt.TTD_Pengesahan)) { showToast('Tanda Tangan Pengesahan wajib diisi.', 'warning'); return; }
 
         var fileB64 = document.getElementById('srtFileBase64').value;
         if (fileB64) payload.Dokumentasi = fileB64;
@@ -6454,14 +6857,15 @@ function openVerifikasiModal(lahanId) {
         if (!isCanvasBlank('canvasTtdPen')) payload.TTD_Penerima = document.getElementById('canvasTtdPen').toDataURL();
         if (!isCanvasBlank('canvasTtdSah')) payload.TTD_Pengesahan = document.getElementById('canvasTtdSah').toDataURL();
 
-        var btn = document.getElementById('btnSaveSerah'); btn.innerText = 'Menyimpan...'; btn.disabled = true;
-        if (!payload.id) payload._tmpId = newTmpId();
-        gasRun('saveSerahTerima', sessionToken, payload).then(function(res) {
-          btn.innerText = 'Simpan Serah Terima'; btn.disabled = false;
-          if (res.sessionExpired) { handleSessionExpired(); return; }
-          if(res.success) { showToast(res.queued ? OFFLINE_SAVED_MSG : 'Serah Terima tersimpan', 'success'); closeModal('modalSerahTerima'); loadAllData(); }
-          else showToast(res.message, 'error');
-        }).catch(function(e){ btn.innerText='Simpan Serah Terima'; btn.disabled=false; showToast(e.message, 'error'); });
+        hybridSave({
+          listKey: 'serahTerima',
+          idField: 'ID_SerahTerima',
+          payload: payload,
+          recordObj: payload,
+          modalId: 'modalSerahTerima',
+          serverFn: 'saveSerahTerima',
+          successMsg: 'Serah Terima tersimpan & disinkronkan di latar belakang.'
+        });
       }
 
       function editSerah(id) {
@@ -6507,7 +6911,7 @@ function openVerifikasiModal(lahanId) {
               '<td class="p-3 font-medium">' + escapeHTML(d.Tanggal_Distribusi) + '<br><span class="text-[10px] text-emerald-700 font-bold">' + escapeHTML(d.Periode_Mingguan) + '</span></td>' +
               '<td class="p-3">' + badgeStatus + '<br><span class="text-[10px] font-bold text-slate-600">' + escapeHTML(d.Trader) + '</span></td>' +
               '<td class="p-3 font-semibold text-slate-800">' + escapeHTML(d.Nama_Petani) + '<br><span class="text-[10px] text-slate-400">' + escapeHTML(d.Petani_ID || '-') + ' &bull; ' + escapeHTML(d.Nama_Koordinator || 'Non Mitra') + '</span></td>' +
-              '<td class="p-3">' + escapeHTML(d.Cluster_Dominan) + '<br><span class="text-[10px] font-mono font-bold text-emerald-700">' + escapeHTML(d.Luas_Ha) + ' Ha</span></td>' +
+              '<td class="p-3">' + escapeHTML(d.Cluster_Dominan) + '<br><span class="text-[10px] font-mono font-bold text-emerald-700">' + formatLuas(d.Luas_Ha, d.Petani_ID) + ' Ha</span></td>' +
               '<td class="p-3">' + escapeHTML(d.Varietas) + '<br><span class="font-mono text-[10px] font-bold text-amber-700">Kemasan: ' + escapeHTML(d.No_Kemasan) + '</span></td>' +
               '<td class="p-3 font-mono font-bold text-blue-700">' + escapeHTML(d.Berat_Gram) + ' gr</td>' +
               '<td class="p-3 text-[11px]">' + escapeHTML(d.Nama_Fielder) + '<br><span class="text-[10px] text-blue-600 font-semibold">' + escapeHTML(d.PIC_Kemitraan) + '</span></td>' +
@@ -6746,12 +7150,11 @@ function openVerifikasiModal(lahanId) {
 
         var btn = document.getElementById('btnSaveDist');
         btn.innerText = 'Menyimpan...'; btn.disabled = true;
-        if (!payload.id) payload._tmpId = newTmpId();
         gasRun('saveDistribusiBenih', sessionToken, payload).then(function(res) {
           btn.innerText = 'Simpan Distribusi'; btn.disabled = false;
           if (res.sessionExpired) { handleSessionExpired(); return; }
           if (res.success) {
-            showToast(res.queued ? OFFLINE_SAVED_MSG : 'Data Distribusi Benih berhasil disimpan.', 'success');
+            showToast('Data Distribusi Benih berhasil disimpan.', 'success');
             closeModal('modalDistribusiBenih');
             loadAllData();
           } else {
@@ -6941,8 +7344,12 @@ function openVerifikasiModal(lahanId) {
         }
 
         list.forEach(function(s) {
+          var pendBadge = s.Pendampingan_Sebar_Benih
+            ? '<br><span class="text-[10px] font-semibold ' + (s.Pendampingan_Sebar_Benih === 'YA' ? 'text-blue-700' : 'text-slate-500') + '">Pendampingan: ' + escapeHTML(s.Pendampingan_Sebar_Benih) + '</span>'
+            : '';
+
           var badgeStatus = s.Status_Pembibitan === 'YA'
-            ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">YA</span>'
+            ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">YA</span>' + pendBadge
             : '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">TIDAK</span>' +
               (s.Note ? '<br><span class="text-[10px] text-rose-600 font-semibold">' + escapeHTML(s.Note) + '</span>' : '');
 
@@ -6964,7 +7371,6 @@ function openVerifikasiModal(lahanId) {
           if (rawLuas && rawLuas.indexOf(':') === -1 && !isNaN(parseFloat(rawLuas))) {
             luasText = parseFloat(rawLuas).toFixed(2) + ' Ha';
           } else if (rawLuas.indexOf(':') !== -1) {
-            // Jika terlanjur jadi tanggal di sheet, hitung ulang dari data lahan aktif petani
             var pLahan = (localStore.lahan || []).filter(function(l) { return l.petaniId === s.Petani_ID && l.status === 'AKTIF'; });
             var sumL = pLahan.reduce(function(acc, cur) { return acc + (parseFloat(cur.luasHa) || 0); }, 0);
             luasText = sumL > 0 ? sumL.toFixed(2) + ' Ha' : '0.00 Ha';
@@ -7012,6 +7418,7 @@ function openVerifikasiModal(lahanId) {
 
         document.getElementById('sebarFieldForce').value = currentUser ? currentUser.fullname : '-';
         document.getElementById('sebarStatusPembibitan').value = 'YA';
+        document.getElementById('sebarPendampingan').value = '';
 
         onSebarTraderChange();
         onSebarStatusChange();
@@ -7086,6 +7493,8 @@ function openVerifikasiModal(lahanId) {
         var st = document.getElementById('sebarStatusPembibitan').value;
         var elNote = document.getElementById('sebarNote');
         var badge = document.getElementById('sebarNoteReqBadge');
+        var elPend = document.getElementById('sebarPendampingan');
+        var badgePend = document.getElementById('sebarPendampinganReqBadge');
         var elTgl = document.getElementById('sebarTanggal');
         var elPeriode = document.getElementById('sebarPeriode');
         var elVar = document.getElementById('sebarVarietas');
@@ -7095,12 +7504,23 @@ function openVerifikasiModal(lahanId) {
         var elFile = document.getElementById('sebarFile');
         var elFileB64 = document.getElementById('sebarFileBase64');
         var elPreview = document.getElementById('sebarFotoPreview');
+        var wajibBadges = document.querySelectorAll('.sebar-wajib-badge');
+        var pendBadges = document.querySelectorAll('.sebar-pendampingan-badge');
 
         if (st === 'TIDAK') {
           elNote.disabled = false;
           elNote.required = true;
           elNote.classList.remove('bg-slate-100');
           if (badge) badge.classList.remove('hidden');
+
+          elPend.value = '';
+          elPend.disabled = true;
+          elPend.required = false;
+          elPend.classList.add('bg-slate-100', 'cursor-not-allowed', 'opacity-60');
+          if (badgePend) badgePend.classList.add('hidden');
+
+          wajibBadges.forEach(function(b) { b.classList.add('hidden'); });
+          pendBadges.forEach(function(b) { b.classList.add('hidden'); });
 
           [elTgl, elVar, elMedia, elFile].forEach(function(el) {
             el.value = '';
@@ -7114,6 +7534,7 @@ function openVerifikasiModal(lahanId) {
 
           elLoc.value = '';
           elLoc.disabled = true;
+          elLoc.required = false;
           elLoc.classList.add('bg-slate-100', 'opacity-60');
 
           btnLoc.disabled = true;
@@ -7128,22 +7549,54 @@ function openVerifikasiModal(lahanId) {
           elNote.classList.add('bg-slate-100');
           if (badge) badge.classList.add('hidden');
 
-          [elTgl, elVar, elMedia, elFile].forEach(function(el) {
+          elPend.disabled = false;
+          elPend.required = true;
+          elPend.classList.remove('bg-slate-100', 'cursor-not-allowed', 'opacity-60');
+          if (badgePend) badgePend.classList.remove('hidden');
+
+          wajibBadges.forEach(function(b) { b.classList.remove('hidden'); });
+
+          [elTgl, elVar, elMedia].forEach(function(el) {
             el.disabled = false;
+            el.required = true;
             el.classList.remove('bg-slate-100', 'cursor-not-allowed', 'opacity-60');
           });
 
-          elTgl.required = true;
-          elVar.required = true;
-          elMedia.required = true;
-
           elPeriode.classList.remove('opacity-60');
 
-          elLoc.disabled = false;
-          elLoc.classList.remove('bg-slate-100', 'opacity-60');
+          // Aturan Pendampingan Sebar Benih: YA = Tag Lokasi & Foto wajib aktif; TIDAK = nonaktif
+          var pendVal = elPend.value;
+          if (pendVal === 'YA') {
+            pendBadges.forEach(function(b) { b.classList.remove('hidden'); });
 
-          btnLoc.disabled = false;
-          btnLoc.classList.remove('opacity-50', 'cursor-not-allowed');
+            elLoc.disabled = false;
+            elLoc.required = true;
+            elLoc.classList.remove('bg-slate-100', 'opacity-60');
+
+            btnLoc.disabled = false;
+            btnLoc.classList.remove('opacity-50', 'cursor-not-allowed');
+
+            elFile.disabled = false;
+            elFile.classList.remove('bg-slate-100', 'cursor-not-allowed', 'opacity-60');
+          } else {
+            pendBadges.forEach(function(b) { b.classList.add('hidden'); });
+
+            elLoc.value = '';
+            elLoc.disabled = true;
+            elLoc.required = false;
+            elLoc.classList.add('bg-slate-100', 'opacity-60');
+
+            btnLoc.disabled = true;
+            btnLoc.classList.add('opacity-50', 'cursor-not-allowed');
+
+            elFile.value = '';
+            elFile.disabled = true;
+            elFile.required = false;
+            elFile.classList.add('bg-slate-100', 'cursor-not-allowed', 'opacity-60');
+
+            elFileB64.value = '';
+            elPreview.innerHTML = '<i class="fa-solid fa-camera"></i>';
+          }
         }
       }
 
@@ -7194,11 +7647,9 @@ function openVerifikasiModal(lahanId) {
           showToast(msg, 'error');
         }
 
-        // Percobaan 1: Akurasi tinggi (GPS satelit) dengan batas waktu 15 detik
         navigator.geolocation.getCurrentPosition(
           applyCoords,
           function(err) {
-            // Jika timeout atau posisi tidak tersedia, otomatis fallback ke jaringan/Wi-Fi/BTS
             if (err.code === 2 || err.code === 3) {
               btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Mencari Jaringan...</span>';
               navigator.geolocation.getCurrentPosition(
@@ -7229,17 +7680,21 @@ function openVerifikasiModal(lahanId) {
         onSebarPetaniChange();
 
         document.getElementById('sebarStatusPembibitan').value = s.Status_Pembibitan || 'YA';
+        document.getElementById('sebarPendampingan').value = s.Pendampingan_Sebar_Benih || '';
         onSebarStatusChange();
+
         document.getElementById('sebarNote').value = s.Note || '';
         document.getElementById('sebarTanggal').value = s.Tanggal_Sebar ? String(s.Tanggal_Sebar).slice(0, 10) : '';
         calcSebarPeriode();
         document.getElementById('sebarVarietas').value = s.Varietas || '';
         document.getElementById('sebarLuasMedia').value = s.Luas_Media_Sebar_m2 || '';
-        document.getElementById('sebarTagLokasi').value = s.Tag_Lokasi || '';
-        document.getElementById('sebarFileBase64').value = s.Foto_Sebar || '';
 
-        if (s.Foto_Sebar && String(s.Foto_Sebar).length > 10) {
-          document.getElementById('sebarFotoPreview').innerHTML = '<img src="' + escapeHTML(s.Foto_Sebar) + '" class="w-full h-full object-cover">';
+        if (s.Pendampingan_Sebar_Benih === 'YA') {
+          document.getElementById('sebarTagLokasi').value = s.Tag_Lokasi || '';
+          document.getElementById('sebarFileBase64').value = s.Foto_Sebar || '';
+          if (s.Foto_Sebar && String(s.Foto_Sebar).length > 10) {
+            document.getElementById('sebarFotoPreview').innerHTML = '<img src="' + escapeHTML(s.Foto_Sebar) + '" class="w-full h-full object-cover">';
+          }
         }
         document.getElementById('modalSebarTitle').innerText = 'Edit Sebar Benih';
       }
@@ -7247,11 +7702,35 @@ function openVerifikasiModal(lahanId) {
       function saveSebarBenih() {
         var st = document.getElementById('sebarStatusPembibitan').value;
         var note = document.getElementById('sebarNote').value;
+        var pendampingan = document.getElementById('sebarPendampingan').value;
+
         if (st === 'TIDAK' && !note) {
           showToast('Kolom Note wajib diisi jika Status Pembibitan TIDAK.', 'warning');
           return;
         }
 
+        if (st === 'YA') {
+          if (pendampingan !== 'YA' && pendampingan !== 'TIDAK') {
+            showToast('Pilih Pendampingan Sebar Benih (YA atau TIDAK).', 'warning');
+            return;
+          }
+          if (!document.getElementById('sebarTanggal').value || !document.getElementById('sebarVarietas').value || document.getElementById('sebarLuasMedia').value === '') {
+            showToast('Tanggal Sebar, Varietas, dan Luas Media Sebar wajib diisi.', 'warning');
+            return;
+          }
+          if (pendampingan === 'YA') {
+            if (!document.getElementById('sebarTagLokasi').value.trim()) {
+              showToast('Tag Lokasi wajib diisi jika Pendampingan Sebar Benih = YA.', 'warning');
+              return;
+            }
+            if (!document.getElementById('sebarFileBase64').value) {
+              showToast('Foto Sebar wajib diunggah jika Pendampingan Sebar Benih = YA.', 'warning');
+              return;
+            }
+          }
+        }
+
+        var isPendYa = (st === 'YA' && pendampingan === 'YA');
         var payload = {
           id: document.getElementById('sebarId').value,
           Trader: document.getElementById('sebarTrader').value,
@@ -7259,73 +7738,29 @@ function openVerifikasiModal(lahanId) {
           Nama_Koordinator: document.getElementById('sebarKoor').value,
           Petani_ID: document.getElementById('sebarPetaniId').value,
           Nama_Petani: document.getElementById('sebarNamaPetani').value.toUpperCase(),
-          Luas: document.getElementById('sebarLuas').value,
+          Luas: parseFloat(String(document.getElementById('sebarLuas').value || '0').replace(',', '.')) || 0,
           Klaster: document.getElementById('sebarKlaster').value.toUpperCase(),
           Status_Pembibitan: st,
           Note: st === 'TIDAK' ? note : '',
+          Pendampingan_Sebar_Benih: st === 'YA' ? pendampingan : '',
           Tanggal_Sebar: st === 'TIDAK' ? '' : document.getElementById('sebarTanggal').value,
           Periode_Sebar: st === 'TIDAK' ? '' : document.getElementById('sebarPeriode').value,
           Varietas: st === 'TIDAK' ? '' : document.getElementById('sebarVarietas').value,
           Luas_Media_Sebar_m2: st === 'TIDAK' ? '' : document.getElementById('sebarLuasMedia').value,
-          Tag_Lokasi: st === 'TIDAK' ? '' : document.getElementById('sebarTagLokasi').value
+          Tag_Lokasi: isPendYa ? document.getElementById('sebarTagLokasi').value : '',
+          Foto_Sebar: isPendYa ? document.getElementById('sebarFileBase64').value : ''
         };
 
-        var fotoB64 = st === 'TIDAK' ? '' : document.getElementById('sebarFileBase64').value;
-        if (st === 'TIDAK') {
-          payload.Foto_Sebar = '';
-        } else if (fotoB64) {
-          payload.Foto_Sebar = fotoB64;
-        }
-
-        var btn = document.getElementById('btnSaveSebar');
-        btn.disabled = true;
-        btn.innerText = 'Menyimpan...';
-
-        if (!payload.id) payload._tmpId = newTmpId();
-        gasRun('saveSebarBenih', sessionToken, payload).then(function(res) {
-          btn.disabled = false;
-          btn.innerText = 'Simpan Sebar Benih';
-          if (res.sessionExpired) { handleSessionExpired(); return; }
-          if (res.success) {
-            showToast(res.queued ? OFFLINE_SAVED_MSG : 'Data Sebar Benih berhasil disimpan.', 'success');
-            closeModal('modalSebarBenih');
-            loadAllData();
-          } else {
-            showToast(res.message, 'error');
-          }
-        }).catch(function(err) {
-          btn.disabled = false;
-          btn.innerText = 'Simpan Sebar Benih';
-          showToast(err.message, 'error');
+        hybridSave({
+          listKey: 'sebarBenih',
+          idField: 'ID_Sebar',
+          payload: payload,
+          recordObj: Object.assign({ Timestamp: new Date().toISOString().slice(0, 10) }, payload),
+          modalId: 'modalSebarBenih',
+          serverFn: 'saveSebarBenih',
+          successMsg: 'Data Sebar Benih tersimpan & disinkronkan di latar belakang.'
         });
       }
-
-      document.addEventListener('change', function(e) {
-        if (e.target.id === 'sebarFile') {
-          var f = e.target.files[0];
-          if (!f) return;
-          var reader = new FileReader();
-          reader.onload = function(ev) {
-            var img = new Image();
-            img.onload = function() {
-              var maxSize = 600;
-              var w = img.width;
-              var h = img.height;
-              if (w > h && w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
-              else if (h >= w && h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
-              var canvas = document.createElement('canvas');
-              canvas.width = w;
-              canvas.height = h;
-              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-              var compressed = canvas.toDataURL('image/jpeg', 0.75);
-              document.getElementById('sebarFileBase64').value = compressed;
-              document.getElementById('sebarFotoPreview').innerHTML = '<img src="' + compressed + '" class="w-full h-full object-cover">';
-            };
-            img.src = ev.target.result;
-          };
-          reader.readAsDataURL(f);
-        }
-      });
 
       // ================= LOGIKA GAP: PEMBIBITAN =================
       function renderPembibitan() {
@@ -7342,6 +7777,8 @@ function openVerifikasiModal(lahanId) {
             String(b.Petani_ID || '').toLowerCase().indexOf(kw) !== -1 ||
             String(b.Nama_Petani || '').toLowerCase().indexOf(kw) !== -1 ||
             String(b.Nama_Koordinator || '').toLowerCase().indexOf(kw) !== -1 ||
+            String(b.Lokasi_Kunjungan || '').toLowerCase().indexOf(kw) !== -1 ||
+            String(b.Kegiatan || '').toLowerCase().indexOf(kw) !== -1 ||
             String(b.Model_Pembibitan || '').toLowerCase().indexOf(kw) !== -1;
           var matchKondisi = !kondisiFilter || b.Kondisi_Pembibitan === kondisiFilter;
           return matchKw && matchKondisi;
@@ -7353,23 +7790,38 @@ function openVerifikasiModal(lahanId) {
         }
 
         list.forEach(function(b) {
-          var badgeKondisi = b.Kondisi_Pembibitan === 'BERHASIL'
-            ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">BERHASIL</span>'
-            : '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">' + escapeHTML(b.Kondisi_Pembibitan) + '</span>' +
-              (b.Reason ? '<br><span class="text-[10px] text-rose-600">' + escapeHTML(b.Reason) + '</span>' : '');
+          var isGudang = String(b.Lokasi_Kunjungan || '').toUpperCase() === 'GUDANG';
+          var lokasiBadge = b.Lokasi_Kunjungan
+            ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold ' + (isGudang ? 'bg-indigo-100 text-indigo-800' : 'bg-blue-100 text-blue-800') + '">' + escapeHTML(b.Lokasi_Kunjungan) + '</span> '
+            : '';
 
-          var sehatDetail = b.Kesehatan_Bibit === 'SEHAT'
-            ? '<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold">SEHAT</span>'
-            : '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">TIDAK SEHAT</span>' +
-              '<br><span class="text-[10px] text-slate-500">' + escapeHTML(b.Reason_Tidak_Sehat || '-') +
-              (b.Serangan_Hama ? ' (' + escapeHTML(b.Serangan_Hama) + ')' : '') +
-              (b.Serangan_Penyakit ? ' (' + escapeHTML(b.Serangan_Penyakit) + ')' : '') + '</span>';
+          var modelKondisiHtml = '';
+          var sehatDetail = '<span class="text-slate-400 text-[10px]">-</span>';
+          var seragamCukup = '<span class="text-slate-400 text-[10px]">-</span>';
 
-          var seragamCukup =
-            '<span class="text-[10px] font-semibold ' + (b.Keseragaman_Bibit === 'SERAGAM' ? 'text-emerald-700' : 'text-amber-700') + '">' + escapeHTML(b.Keseragaman_Bibit || '-') + '</span>' +
-            (b.Reason_Tidak_Seragam ? ' <span class="text-[10px] text-slate-400">(' + escapeHTML(b.Reason_Tidak_Seragam) + ')</span>' : '') +
-            '<br><span class="text-[10px] font-semibold ' + (b.Kecukupan_Bibit === 'CUKUP' ? 'text-blue-700' : 'text-rose-700') + '">' + escapeHTML(b.Kecukupan_Bibit || '-') + '</span>' +
-            (b.Reason_Kurang ? ' <span class="text-[10px] text-slate-400">(' + escapeHTML(b.Reason_Kurang) + ')</span>' : '');
+          if (isGudang) {
+            modelKondisiHtml = lokasiBadge + '<br><span class="text-[10px] font-semibold text-indigo-700">' + escapeHTML(b.Kegiatan || '-') + '</span>';
+          } else {
+            var badgeKondisi = b.Kondisi_Pembibitan === 'BERHASIL'
+              ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">BERHASIL</span>'
+              : (b.Kondisi_Pembibitan ? '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">' + escapeHTML(b.Kondisi_Pembibitan) + '</span>' : '-') +
+                (b.Reason ? '<br><span class="text-[10px] text-rose-600">' + escapeHTML(b.Reason) + '</span>' : '');
+
+            modelKondisiHtml = lokasiBadge + '<span class="text-[10px] font-bold text-slate-600">' + escapeHTML(b.Model_Pembibitan || '-') + '</span><br>' + badgeKondisi;
+
+            sehatDetail = b.Kesehatan_Bibit === 'SEHAT'
+              ? '<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold">SEHAT</span>'
+              : '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">TIDAK SEHAT</span>' +
+                '<br><span class="text-[10px] text-slate-500">' + escapeHTML(b.Reason_Tidak_Sehat || '-') +
+                (b.Serangan_Hama ? ' (' + escapeHTML(b.Serangan_Hama) + ')' : '') +
+                (b.Serangan_Penyakit ? ' (' + escapeHTML(b.Serangan_Penyakit) + ')' : '') + '</span>';
+
+            seragamCukup =
+              '<span class="text-[10px] font-semibold ' + (b.Keseragaman_Bibit === 'SERAGAM' ? 'text-emerald-700' : 'text-amber-700') + '">' + escapeHTML(b.Keseragaman_Bibit || '-') + '</span>' +
+              (b.Reason_Tidak_Seragam ? ' <span class="text-[10px] text-slate-400">(' + escapeHTML(b.Reason_Tidak_Seragam) + ')</span>' : '') +
+              '<br><span class="text-[10px] font-semibold ' + (b.Kecukupan_Bibit === 'CUKUP' ? 'text-blue-700' : 'text-rose-700') + '">' + escapeHTML(b.Kecukupan_Bibit || '-') + '</span>' +
+              (b.Reason_Kurang ? ' <span class="text-[10px] text-slate-400">(' + escapeHTML(b.Reason_Kurang) + ')</span>' : '');
+          }
 
           var fotoHtml = b.Foto_Pembibitan && String(b.Foto_Pembibitan).length > 10
             ? '<a href="' + escapeHTML(b.Foto_Pembibitan) + '" target="_blank" class="inline-flex items-center gap-1 text-[10px] text-emerald-700 font-semibold hover:underline"><i class="fa-regular fa-image"></i> Lihat</a>'
@@ -7379,12 +7831,23 @@ function openVerifikasiModal(lahanId) {
             ? '<button type="button" onclick="window.SIPETA.editBibit(\'' + b.ID_Pembibitan + '\')" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded" title="Edit"><i class="fa-solid fa-pen"></i></button>'
             : '<span class="text-[10px] text-slate-400 italic">View Only</span>';
 
+          // Pastikan Luas mutlak angka desimal (bukan string tanggal dari Google Sheets)
+          var rawLuas = String(b.Luas || '').trim().replace(',', '.');
+          var luasText = '-';
+          if (rawLuas && rawLuas.indexOf(':') === -1 && rawLuas.indexOf('-') === -1 && !isNaN(parseFloat(rawLuas))) {
+            luasText = parseFloat(rawLuas).toFixed(2) + ' Ha';
+          } else if (rawLuas.indexOf(':') !== -1 || rawLuas.indexOf('-') !== -1) {
+            var pLahan = (localStore.lahan || []).filter(function(l) { return l.petaniId === b.Petani_ID && l.status === 'AKTIF'; });
+            var sumL = pLahan.reduce(function(acc, cur) { return acc + (parseFloat(cur.luasHa) || 0); }, 0);
+            luasText = sumL > 0 ? sumL.toFixed(2) + ' Ha' : '0.00 Ha';
+          }
+
           tb.innerHTML +=
             '<tr class="hover:bg-slate-50 border-b">' +
               '<td class="p-3 font-medium">' + escapeHTML(b.Timestamp ? String(b.Timestamp).slice(0, 10) : '-') + '<br><span class="text-[10px] font-bold text-slate-700">' + escapeHTML(b.Trader) + '</span> &bull; <span class="text-[10px] text-slate-400">' + escapeHTML(b.Field_Force) + '</span></td>' +
               '<td class="p-3 font-semibold text-slate-800">' + escapeHTML(b.Petani_ID) + ' - ' + escapeHTML(b.Nama_Petani) + '<br><span class="text-[10px] text-slate-400">Koor: ' + escapeHTML(b.Nama_Koordinator) + '</span></td>' +
-              '<td class="p-3 font-mono font-bold text-emerald-700">' + escapeHTML(b.Luas) + ' Ha<br><span class="text-[10px] font-sans text-slate-500 font-normal">' + escapeHTML(b.Klaster) + '</span></td>' +
-              '<td class="p-3"><span class="text-[10px] font-bold text-slate-600">' + escapeHTML(b.Model_Pembibitan) + '</span><br>' + badgeKondisi + '</td>' +
+              '<td class="p-3 font-mono font-bold text-emerald-700">' + luasText + '<br><span class="text-[10px] font-sans text-slate-500 font-normal">' + escapeHTML(b.Klaster) + '</span></td>' +
+              '<td class="p-3">' + modelKondisiHtml + '</td>' +
               '<td class="p-3">' + sehatDetail + '</td>' +
               '<td class="p-3">' + seragamCukup + '</td>' +
               '<td class="p-3 text-center">' + fotoHtml + '</td>' +
@@ -7415,6 +7878,7 @@ function openVerifikasiModal(lahanId) {
 
         trdSel.disabled = (currentUser && currentUser.role === 'FIELD_FORCE');
         document.getElementById('bibitFieldForce').value = currentUser ? currentUser.fullname : '-';
+        document.getElementById('bibitLokasiKunjungan').value = '';
 
         onBibitTraderChange();
         onBibitLogicChange();
@@ -7487,23 +7951,61 @@ function openVerifikasiModal(lahanId) {
 
       function toggleBibitField(elId, reqId, isActive) {
         var el = document.getElementById(elId);
-        var req = document.getElementById(reqId);
+        var req = reqId ? document.getElementById(reqId) : null;
         if (!el) return;
         if (isActive) {
           el.disabled = false;
           el.required = true;
-          el.classList.remove('bg-slate-100', 'opacity-60');
+          el.classList.remove('bg-slate-100', 'opacity-60', 'cursor-not-allowed');
           if (req) req.classList.remove('hidden');
         } else {
           el.value = '';
           el.disabled = true;
           el.required = false;
-          el.classList.add('bg-slate-100', 'opacity-60');
+          el.classList.add('bg-slate-100', 'opacity-60', 'cursor-not-allowed');
           if (req) req.classList.add('hidden');
         }
       }
 
       function onBibitLogicChange() {
+        var lokasi = document.getElementById('bibitLokasiKunjungan').value;
+        var isLapangan = (lokasi === 'LAPANGAN');
+        var isGudang = (lokasi === 'GUDANG');
+
+        // Kegiatan hanya aktif jika Lokasi Kunjungan = GUDANG
+        toggleBibitField('bibitKegiatan', 'bibitKegiatanReq', isGudang);
+
+        var lapBadges = document.querySelectorAll('.bibit-lapangan-badge');
+        lapBadges.forEach(function(b) { b.classList.toggle('hidden', !isLapangan); });
+
+        if (!isLapangan) {
+          [
+            ['bibitModel', null],
+            ['bibitKondisi', null],
+            ['bibitReason', 'bibitReasonReq'],
+            ['bibitKesehatan', null],
+            ['bibitReasonSehat', 'bibitReasonSehatReq'],
+            ['bibitHama', 'bibitHamaReq'],
+            ['bibitPenyakit', 'bibitPenyakitReq'],
+            ['bibitSeragam', null],
+            ['bibitReasonSeragam', 'bibitReasonSeragamReq'],
+            ['bibitCukup', null],
+            ['bibitReasonKurang', 'bibitReasonKurangReq']
+          ].forEach(function(pair) {
+            toggleBibitField(pair[0], pair[1], false);
+          });
+          return;
+        }
+
+        // Jika LAPANGAN: aktifkan kolom utama tanpa mengisi nilai default
+        ['bibitModel', 'bibitKondisi', 'bibitKesehatan', 'bibitSeragam', 'bibitCukup'].forEach(function(id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          el.disabled = false;
+          el.required = true;
+          el.classList.remove('bg-slate-100', 'opacity-60', 'cursor-not-allowed');
+        });
+
         var kondisi = document.getElementById('bibitKondisi').value;
         toggleBibitField('bibitReason', 'bibitReasonReq', kondisi === 'SEBAR ULANG' || kondisi === 'GAGAL');
 
@@ -7517,9 +8019,13 @@ function openVerifikasiModal(lahanId) {
         var elPenyakit = document.getElementById('bibitPenyakit');
         var reqPenyakit = document.getElementById('bibitPenyakitReq');
 
+        elHama.disabled = false;
+        elHama.classList.remove('bg-slate-100', 'opacity-60', 'cursor-not-allowed');
         elHama.required = isTidakSehat && reasonSehat === 'SERANGAN HAMA';
         if (reqHama) reqHama.classList.toggle('hidden', !elHama.required);
 
+        elPenyakit.disabled = false;
+        elPenyakit.classList.remove('bg-slate-100', 'opacity-60', 'cursor-not-allowed');
         elPenyakit.required = isTidakSehat && reasonSehat === 'SERANGAN PENYAKIT';
         if (reqPenyakit) reqPenyakit.classList.toggle('hidden', !elPenyakit.required);
 
@@ -7544,21 +8050,29 @@ function openVerifikasiModal(lahanId) {
         document.getElementById('bibitPetaniId').value = b.Petani_ID;
         onBibitPetaniChange();
 
-        document.getElementById('bibitModel').value = b.Model_Pembibitan || '';
-        document.getElementById('bibitKondisi').value = b.Kondisi_Pembibitan || 'BERHASIL';
-        document.getElementById('bibitKesehatan').value = b.Kesehatan_Bibit || 'SEHAT';
-        document.getElementById('bibitSeragam').value = b.Keseragaman_Bibit || 'SERAGAM';
-        document.getElementById('bibitCukup').value = b.Kecukupan_Bibit || 'CUKUP';
+        var lokasiVal = b.Lokasi_Kunjungan || (b.Model_Pembibitan ? 'LAPANGAN' : '');
+        document.getElementById('bibitLokasiKunjungan').value = lokasiVal;
         onBibitLogicChange();
 
-        document.getElementById('bibitReason').value = b.Reason || '';
-        document.getElementById('bibitReasonSehat').value = b.Reason_Tidak_Sehat || '';
-        onBibitLogicChange();
+        if (lokasiVal === 'GUDANG') {
+          document.getElementById('bibitKegiatan').value = b.Kegiatan || '';
+        } else if (lokasiVal === 'LAPANGAN') {
+          document.getElementById('bibitModel').value = b.Model_Pembibitan || '';
+          document.getElementById('bibitKondisi').value = b.Kondisi_Pembibitan || '';
+          document.getElementById('bibitKesehatan').value = b.Kesehatan_Bibit || '';
+          document.getElementById('bibitSeragam').value = b.Keseragaman_Bibit || '';
+          document.getElementById('bibitCukup').value = b.Kecukupan_Bibit || '';
+          onBibitLogicChange();
 
-        document.getElementById('bibitHama').value = b.Serangan_Hama || '';
-        document.getElementById('bibitPenyakit').value = b.Serangan_Penyakit || '';
-        document.getElementById('bibitReasonSeragam').value = b.Reason_Tidak_Seragam || '';
-        document.getElementById('bibitReasonKurang').value = b.Reason_Kurang || '';
+          document.getElementById('bibitReason').value = b.Reason || '';
+          document.getElementById('bibitReasonSehat').value = b.Reason_Tidak_Sehat || '';
+          onBibitLogicChange();
+
+          document.getElementById('bibitHama').value = b.Serangan_Hama || '';
+          document.getElementById('bibitPenyakit').value = b.Serangan_Penyakit || '';
+          document.getElementById('bibitReasonSeragam').value = b.Reason_Tidak_Seragam || '';
+          document.getElementById('bibitReasonKurang').value = b.Reason_Kurang || '';
+        }
 
         document.getElementById('bibitFileBase64').value = b.Foto_Pembibitan || '';
         if (b.Foto_Pembibitan && String(b.Foto_Pembibitan).length > 10) {
@@ -7568,6 +8082,24 @@ function openVerifikasiModal(lahanId) {
       }
 
       function savePembibitan() {
+        var lokasi = document.getElementById('bibitLokasiKunjungan').value;
+        var kegiatan = document.getElementById('bibitKegiatan').value;
+        var fotoB64 = document.getElementById('bibitFileBase64').value;
+
+        if (lokasi !== 'LAPANGAN' && lokasi !== 'GUDANG') {
+          showToast('Pilih Lokasi Kunjungan (LAPANGAN atau GUDANG).', 'warning');
+          return;
+        }
+        if (lokasi === 'GUDANG' && !kegiatan) {
+          showToast('Kolom Kegiatan wajib diisi jika Lokasi Kunjungan = GUDANG.', 'warning');
+          return;
+        }
+        if (!fotoB64) {
+          showToast('Foto Pembibitan wajib diunggah.', 'warning');
+          return;
+        }
+
+        var isLapangan = (lokasi === 'LAPANGAN');
         var payload = {
           id: document.getElementById('bibitId').value,
           Trader: document.getElementById('bibitTrader').value,
@@ -7575,44 +8107,32 @@ function openVerifikasiModal(lahanId) {
           Nama_Koordinator: document.getElementById('bibitKoor').value,
           Petani_ID: document.getElementById('bibitPetaniId').value,
           Nama_Petani: document.getElementById('bibitNamaPetani').value.toUpperCase(),
-          Luas: document.getElementById('bibitLuas').value,
+          Luas: parseFloat(String(document.getElementById('bibitLuas').value || '0').replace(',', '.')) || 0,
           Klaster: document.getElementById('bibitKlaster').value.toUpperCase(),
-          Model_Pembibitan: document.getElementById('bibitModel').value,
-          Kondisi_Pembibitan: document.getElementById('bibitKondisi').value,
-          Reason: document.getElementById('bibitReason').value,
-          Kesehatan_Bibit: document.getElementById('bibitKesehatan').value,
-          Reason_Tidak_Sehat: document.getElementById('bibitReasonSehat').value,
-          Serangan_Hama: document.getElementById('bibitHama').value,
-          Serangan_Penyakit: document.getElementById('bibitPenyakit').value,
-          Keseragaman_Bibit: document.getElementById('bibitSeragam').value,
-          Reason_Tidak_Seragam: document.getElementById('bibitReasonSeragam').value,
-          Kecukupan_Bibit: document.getElementById('bibitCukup').value,
-          Reason_Kurang: document.getElementById('bibitReasonKurang').value
+          Lokasi_Kunjungan: lokasi,
+          Kegiatan: lokasi === 'GUDANG' ? kegiatan : '',
+          Model_Pembibitan: isLapangan ? document.getElementById('bibitModel').value : '',
+          Kondisi_Pembibitan: isLapangan ? document.getElementById('bibitKondisi').value : '',
+          Reason: isLapangan ? document.getElementById('bibitReason').value : '',
+          Kesehatan_Bibit: isLapangan ? document.getElementById('bibitKesehatan').value : '',
+          Reason_Tidak_Sehat: isLapangan ? document.getElementById('bibitReasonSehat').value : '',
+          Serangan_Hama: isLapangan ? document.getElementById('bibitHama').value : '',
+          Serangan_Penyakit: isLapangan ? document.getElementById('bibitPenyakit').value : '',
+          Keseragaman_Bibit: isLapangan ? document.getElementById('bibitSeragam').value : '',
+          Reason_Tidak_Seragam: isLapangan ? document.getElementById('bibitReasonSeragam').value : '',
+          Kecukupan_Bibit: isLapangan ? document.getElementById('bibitCukup').value : '',
+          Reason_Kurang: isLapangan ? document.getElementById('bibitReasonKurang').value : '',
+          Foto_Pembibitan: fotoB64
         };
 
-        var fotoB64 = document.getElementById('bibitFileBase64').value;
-        if (fotoB64) payload.Foto_Pembibitan = fotoB64;
-
-        var btn = document.getElementById('btnSaveBibit');
-        btn.disabled = true;
-        btn.innerText = 'Menyimpan...';
-
-        if (!payload.id) payload._tmpId = newTmpId();
-        gasRun('savePembibitan', sessionToken, payload).then(function(res) {
-          btn.disabled = false;
-          btn.innerText = 'Simpan Pembibitan';
-          if (res.sessionExpired) { handleSessionExpired(); return; }
-          if (res.success) {
-            showToast(res.queued ? OFFLINE_SAVED_MSG : 'Data Pembibitan berhasil disimpan.', 'success');
-            closeModal('modalPembibitan');
-            loadAllData();
-          } else {
-            showToast(res.message, 'error');
-          }
-        }).catch(function(err) {
-          btn.disabled = false;
-          btn.innerText = 'Simpan Pembibitan';
-          showToast(err.message, 'error');
+        hybridSave({
+          listKey: 'pembibitan',
+          idField: 'ID_Pembibitan',
+          payload: payload,
+          recordObj: Object.assign({ Timestamp: new Date().toISOString().slice(0, 10) }, payload),
+          modalId: 'modalPembibitan',
+          serverFn: 'savePembibitan',
+          successMsg: 'Data Pembibitan tersimpan & disinkronkan di latar belakang.'
         });
       }
 
@@ -7945,6 +8465,7 @@ function openVerifikasiModal(lahanId) {
           fallbackByCurrentIP();
         }
       }
+
       function getPranotoMongso(date) {
         var m = date.getMonth() + 1;
         var d = date.getDate();

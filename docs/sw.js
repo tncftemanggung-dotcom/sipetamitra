@@ -1,84 +1,73 @@
-/* Service Worker SIPETA MITRA — Versi di-bump setiap update index.html / pwa-config.js */
-const VERSION = 'v5.4.2'; // Diubah agar browser/HP otomatis menghapus cache versi lama
-const SHELL_CACHE = 'app-shell-' + VERSION;
-const RUNTIME_CACHE = 'runtime-' + VERSION;
-const PRECACHE = [
-  "./",
-  "./gas-bridge.js",
-  "./icons/apple-touch-icon.png",
-  "./icons/favicon-32.png",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-maskable-512.png",
-  "./index.html",
-  "./manifest.json",
-  "./pwa-config.js"
+// sw.js - Versi 5.5.4 (Sinkron dengan index_5.5.4.html & code_gs 9.5.4)
+const CACHE_NAME = 'sipeta-mitra-v5.5.4';
+const APP_SHELL = [
+  './',
+  './index.html',
+  './manifest.json',
+  './pwa-config.js',
+  './gas-bridge.js',
+  './icons/icon-192.png',
+  './icons/icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
+  self.skipWaiting();
   event.waitUntil(
-    caches.open(SHELL_CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys
-        .filter((k) => (k.startsWith('app-shell-') || k.startsWith('runtime-')) && k !== SHELL_CACHE && k !== RUNTIME_CACHE)
-        .map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys.map((key) => {
+          if (key !== CACHE_NAME) return caches.delete(key);
+        })
+      )
+    ).then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
+
+  // Jangan cache API Google Apps Script atau API Cuaca (Open-Meteo / Nominatim)
   const url = new URL(req.url);
+  if (
+    url.hostname.includes('script.google.com') ||
+    url.hostname.includes('script.googleusercontent.com') ||
+    url.hostname.includes('open-meteo.com') ||
+    url.hostname.includes('nominatim.openstreetmap.org')
+  ) {
+    return;
+  }
 
-  // Jangan pernah mencegat panggilan ke Apps Script / Google: ditangani oleh gas-bridge.js
-  if (/(^|\.)(google\.com|googleusercontent\.com)$/.test(url.hostname)) return;
-
-  // API Cuaca Open-Meteo (Beranda): network-first agar cuaca selalu baru saat online, fallback cache saat offline
-  if (url.hostname === 'api.open-meteo.com') {
+  // Network-First untuk HTML agar update menu langsung tampil saat online
+  if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
     event.respondWith(
-      caches.open(RUNTIME_CACHE).then((cache) =>
-        fetch(req).then((res) => {
-          if (res && res.ok) cache.put(req, res.clone());
+      fetch(req)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
           return res;
-        }).catch(() => cache.match(req).then((hit) => hit || Response.error()))
-      )
+        })
+        .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
     );
     return;
   }
 
-  // Same-origin: app shell, cache first (nama cache berubah di setiap build)
-  if (url.origin === self.location.origin) {
-    event.respondWith(
-      caches.match(req, { ignoreSearch: true }).then((hit) => {
-        if (hit) return hit;
-        return fetch(req).then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(SHELL_CACHE).then((c) => c.put(req, copy));
-          }
-          return res;
-        }).catch(() => (req.mode === 'navigate' ? caches.match('./index.html') : Response.error()));
-      })
-    );
-    return;
-  }
-
-  // Cross-origin static assets (CDN Tailwind, Font Awesome, Google Fonts): stale-while-revalidate
+  // Cache-First dengan fallback network untuk aset statis
   event.respondWith(
-    caches.open(RUNTIME_CACHE).then((cache) =>
-      cache.match(req).then((hit) => {
-        const net = fetch(req).then((res) => {
-          if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
-          return res;
-        }).catch(() => hit || Response.error());
-        return hit || net;
-      })
-    )
+    caches.match(req).then((cached) => {
+      return cached || fetch(req).then((res) => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      });
+    })
   );
 });

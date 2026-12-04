@@ -1,45 +1,38 @@
-/* Konfigurasi PWA SIPETA MITRA v5.0 — sinkron dengan Code.gs & api.gs */
-window.PWA_CONFIG = {
-  // Apps Script Web App URL (berakhir dengan /exec)
-  endpoint: "https://script.google.com/macros/s/AKfycbxMt5b-AvFI29amFHmnkQxsC4gZNTxN6IQ3MA5CErOhVNYmS91VCSqaFftDBmU1NLkPVQ/exec",
+// pwa-config.js - Versi 5.5.4
+window.PWA = window.PWA || {};
+window.PWA.config = Object.assign(window.PWA.config || {}, {
+  appName: 'SIPETA MITRA',
+  appVersion: '5.5.4',
+  gasUrl: 'https://script.google.com/macros/s/GANTI_DENGAN_DEPLOYMENT_ID_TERBARU/exec', // Pastikan URL deployment GAS terbaru
+  dbName: 'sipeta_mitra_offline_db',
+  storeName: 'outbox_queue',
+  cacheKey: 'sipeta_app_data_cache_v554',
 
-  // Sama dengan Script Property PWA_TOKEN di Apps Script (opsional, kosongkan jika tidak dipakai)
-  token: '',
-
-  // Timeout 60 detik agar upload foto Base64 ke Google Drive tidak mudah terputus di jaringan lambat
-  timeoutMs: 60000,
-
-  // Fungsi WRITE lapangan yang masuk antrean offline (IndexedDB outbox) jika tidak ada sinyal.
-  // Tugas ADMIN (saveUser, saveTrader, savePenugasanPic, saveJadwalTanam, saveInfoTambahan)
-  // dan updateUserProfilePhoto sengaja online-only.
-  queueable: [
-    "savePetani",
-    "saveLahan",
-    "saveKoordinator",
-    "toggleStatusEntity",
-    "saveVerifikasiLahan",
-    "saveStokOpname",
-    "saveSerahTerima",
-    "saveDistribusiBenih",
-    "saveSebarBenih",
-    "savePembibitan"
+  // Daftar seluruh fungsi mutasi data ke Code.gs (termasuk menu & fitur baru)
+  writeFunctions: [
+    'saveKoordinator',
+    'savePetani',
+    'saveLahan',
+    'toggleStatusEntity',
+    'saveUser',
+    'saveTrader',
+    'savePenugasanPic',
+    'saveVerifikasiLahan',
+    'saveVerifikasiAdmin',
+    'saveStokOpname',
+    'deleteStokOpname',
+    'saveSerahTerima',
+    'saveDistribusiBenih',
+    'saveSebarBenih',
+    'savePembibitan',
+    'saveJadwalTanam',
+    'saveInfoTambahan',
+    'updateUserProfilePhoto',
+    'updateUserSignature'
   ],
 
-  // Fungsi READ yang di-cache untuk tampilan saat offline (termasuk jadwalTanam & infoTambahan)
-  cacheable: ["getAppData"],
-
-  // Nilai balikan tiruan saat data disimpan ke antrean offline agar UI tetap berjalan mulus
-  queuedResult: function (fn, args) {
-    var p = (args && typeof args[1] === 'object' && args[1] !== null) ? args[1] : {};
-    var d = Object.assign({}, p);
-    if (!d.id && p._tmpId) d.id = p._tmpId;
-    return { success: true, queued: true, data: d };
-  },
-
-  labels: {
-    offline: "Offline",
-    pending: "menunggu",
-    failed: "gagal",
-    syncing: "Menyinkronkan…"
-  }
-};
+  // Fungsi read-only yang hasilnya boleh di-cache untuk mode offline
+  readFunctions: [
+    'getAppData'
+  ]
+});
