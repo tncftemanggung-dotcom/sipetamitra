@@ -3,7 +3,7 @@ window.PWA = window.PWA || {};
 window.PWA.config = Object.assign(window.PWA.config || {}, {
   appName: 'SIPETA MITRA',
   appVersion: '5.5.4',
-  gasUrl: 'https://script.google.com/macros/s/GANTI_DENGAN_DEPLOYMENT_ID_TERBARU/exec', // Pastikan URL deployment GAS terbaru
+  gasUrl: 'https://script.google.com/macros/s/AKfycbxMt5b-AvFI29amFHmnkQxsC4gZNTxN6IQ3MA5CErOhVNYmS91VCSqaFftDBmU1NLkPVQ/exec', // Pastikan URL deployment GAS terbaru
   dbName: 'sipeta_mitra_offline_db',
   storeName: 'outbox_queue',
   cacheKey: 'sipeta_app_data_cache_v554',
