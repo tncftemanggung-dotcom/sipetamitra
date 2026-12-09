@@ -2462,17 +2462,8 @@
           </select>
         </div>
         <div>
-          <div id="vaEditCatatanContainer" class="hidden">
-          <label class="block font-bold text-rose-700 mb-1">Alasan / Catatan Penolakan *</label>
-          <select id="vaEditCatatanAdmin" class="w-full p-2.5 border border-rose-300 rounded-xl bg-white focus:ring-2 focus:ring-rose-500">
-            <option value="">-- Pilih Alasan Penolakan --</option>
-            <option value="Administrasi Tidak Lengkap">Administrasi Tidak Lengkap</option>
-            <option value="Double Keanggotaan">Double Keanggotaan</option>
-            <option value="Lahan Dijual/Disewakan">Lahan Dijual/Disewakan</option>
-            <option value="Sewa Lahan Habis">Sewa Lahan Habis</option>
-            <option value="Lahan Salah (Tidak Valid)">Lahan Salah (Tidak Valid)</option>
-            <option value="Luasan Lahan Kurang">Luasan Lahan Kurang</option>
-          </select>
+          <label class="block font-bold text-slate-700 mb-1">Catatan</label>
+          <textarea id="vaEditCatatanAdmin" rows="3" maxlength="255" class="w-full p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500" placeholder="Kosongkan jika LOLOS, atau isi catatan..."></textarea>
         </div>
         <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
           <button type="button" onclick="window.SIPETA.closeModal('modalVerifAdmin')" class="px-4 py-2 border border-slate-200 rounded-xl text-slate-600 hover:bg-slate-50 font-medium">Batal</button>
@@ -5705,19 +5696,12 @@
           renderVerifikasiAdmin();
         }
         if (e.target && e.target.id === 'vaEditStatusAdmin') {
-          var elCatBox = document.getElementById('vaEditCatatanContainer');
           var elCat = document.getElementById('vaEditCatatanAdmin');
-          if (e.target.value === 'TIDAK LOLOS') {
-            elCatBox.classList.remove('hidden');
-            elCat.required = true;
-            if (!elCat.value) {
-              var stBadge = document.getElementById('vaEditStandarBadge').textContent;
-              if (stBadge.indexOf('0,3') !== -1) elCat.value = 'Luasan Lahan Kurang';
-            }
-          } else {
-            elCatBox.classList.add('hidden');
-            elCat.required = false;
+          if (e.target.value === 'LOLOS') {
             elCat.value = '';
+          } else if (!elCat.value.trim()) {
+            var stBadge = document.getElementById('vaEditStandarBadge').textContent;
+            if (stBadge.indexOf('0,3') !== -1) elCat.value = 'Lahan Kurang';
           }
         }
       });
@@ -5751,10 +5735,6 @@
 
         var editTrigger = e.target.closest('[data-va-edit-admin]');
         if (editTrigger) {
-          document.getElementById('vaEditStatusAdmin').value = editTrigger.getAttribute('data-va-status') || 'LOLOS';
-          document.getElementById('vaEditCatatanAdmin').value = editTrigger.getAttribute('data-va-catatan') || '';
-          document.getElementById('vaEditStatusAdmin').dispatchEvent(new Event('change', { bubbles: true }));
-          document.getElementById('modalVerifAdmin').classList.remove('hidden') 
           var lahanId = editTrigger.getAttribute('data-va-edit-admin');
           var lObj = localStore.lahan.find(function(x) { return x.id === lahanId; });
           if (!lObj) return;
