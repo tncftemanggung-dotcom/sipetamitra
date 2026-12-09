@@ -1,4 +1,4 @@
-// gas-bridge.js - Versi 5.5.4
+// gas-bridge.js - Versi 5.5.6 (Sinkron dengan index_5.5.6A.html & code_gs 9.5.6)
 (function () {
   'use strict';
 
@@ -21,6 +21,7 @@
     'saveDistribusiBenih',
     'saveSebarBenih',
     'savePembibitan',
+    'savePertanaman',
     'saveJadwalTanam',
     'saveInfoTambahan',
     'updateUserProfilePhoto',

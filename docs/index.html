@@ -1559,7 +1559,56 @@
               </table>
             </div>
           </div>
-        </section>       
+        </section>  
+<!-- ================= PAGE: GAP PERTANAMAN ================= -->
+        <section id="pageGap_tanam" class="page-section hidden fade-in space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-xl font-bold text-slate-900">GAP - Pertanaman</h1>
+              <p class="text-xs text-slate-500">Pencatatan pertanaman berdasarkan data lahan yang LOLOS Verifikasi Admin</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="window.SIPETA.loadDashboardData()" class="px-3 py-2 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold rounded-xl shadow-sm flex items-center gap-2 transition" title="Refresh Data">
+                <i class="fa-solid fa-arrows-rotate"></i>
+                <span class="hidden sm:inline">Refresh Data</span>
+              </button>
+              <button type="button" id="btnAddPertanaman" onclick="window.SIPETA.openTanamModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                <i class="fa-solid fa-plus"></i> <span>Tambah Pertanaman</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap gap-3 items-center">
+            <div class="flex-1 min-w-[200px]">
+              <input type="text" id="filterTanamKeyword" oninput="window.SIPETA.renderPertanaman()" placeholder="Cari Petani ID, Nama Petani, ID Lahan, Varietas..." class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500">
+            </div>
+            <select id="filterTanamStatus" onchange="window.SIPETA.renderPertanaman()" class="text-xs px-3 py-2 border border-slate-200 rounded-lg focus:outline-none">
+              <option value="">Semua Status Tanam</option>
+              <option value="TANAM">TANAM</option>
+              <option value="TIDAK TANAM">TIDAK TANAM</option>
+            </select>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-1 overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs whitespace-nowrap">
+                <thead class="bg-slate-50 border-b border-slate-200">
+                  <tr class="text-slate-600 uppercase">
+                    <th class="p-3">Tanggal & Periode</th>
+                    <th class="p-3">Petani & Koor</th>
+                    <th class="p-3">Lahan & Luas Admin</th>
+                    <th class="p-3 text-center">Status Tanam</th>
+                    <th class="p-3">Jarak & Populasi</th>
+                    <th class="p-3">Varietas Dominan / Sekunder</th>
+                    <th class="p-3">Tumpangsari</th>
+                    <th class="p-3 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyPertanaman" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>     
 
 <!-- ================= PAGE: COMING SOON (SUB MENU BELUM AKTIF) ================= -->
         <section id="pageComingSoon" class="page-section hidden fade-in flex flex-col items-center justify-center min-h-[65vh] text-center p-6">
@@ -2299,10 +2348,9 @@
             <label class="block font-semibold text-slate-700 mb-1">Tekstur Tanah *</label>
             <select id="verifTekstur" required class="w-full p-2.5 border border-slate-200 rounded-xl">
               <option value="">-- Pilih --</option>
-              <option value="LEMPUNG">LEMPUNG</option>
               <option value="PASIR">PASIR</option>
-              <option value="LIAT">LIAT</option>
               <option value="DEBU">DEBU</option>
+              <option value="LIAT">LIAT</option>
             </select>
           </div>
         </div>
@@ -2319,13 +2367,22 @@
             </select>
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Kemiringan *</label>
+            <label class="block font-semibold text-slate-700 mb-1">Kemiringan (°) *</label>
             <select id="verifKemiringan" required class="w-full p-2.5 border border-slate-200 rounded-xl">
               <option value="">-- Pilih --</option>
-              <option value="DATAR">DATAR (0-3%)</option>
-              <option value="LANDAI">LANDAI (3-8%)</option>
-              <option value="MIRING">MIRING (8-15%)</option>
-              <option value="CURAM">CURAM (>15%)</option>
+              <option value="0">0</option>
+              <option value="5">5</option>
+              <option value="10">10</option>
+              <option value="15">15</option>
+              <option value="20">20</option>
+              <option value="25">25</option>
+              <option value="30">30</option>
+              <option value="35">35</option>
+              <option value="40">40</option>
+              <option value="45">45</option>
+              <option value="50">50</option>
+              <option value="55">55</option>
+              <option value="60">60</option>
             </select>
           </div>
           <div>
@@ -2349,7 +2406,16 @@
           
           <div id="verifCatatanContainer" class="hidden transition-all">
             <label class="block font-semibold text-rose-700 mb-1">Alasan / Catatan Penolakan *</label>
-            <textarea id="verifCatatan" rows="2" maxlength="255" class="w-full p-2.5 border border-rose-300 rounded-xl bg-white focus:ring-2 focus:ring-rose-500" placeholder="Wajib diisi jika status TIDAK LOLOS. Maks 255 karakter..."></textarea>
+            <select id="verifCatatan" class="w-full p-2.5 border border-rose-300 rounded-xl bg-white focus:ring-2 focus:ring-rose-500">
+              <option value="">-- Pilih Alasan Penolakan --</option>
+              <option value="Tumpangsari Cabai Rawit">Tumpangsari Cabai Rawit</option>
+              <option value="Sewa Lahan Habis">Sewa Lahan Habis</option>
+              <option value="Lahan Dijual/Disewakan">Lahan Dijual/Disewakan</option>
+              <option value="Mundur (Modal / TK)">Mundur (Modal / TK)</option>
+              <option value="Mundur (Komoditas Lain)">Mundur (Komoditas Lain)</option>
+              <option value="Administrasi Tidak Lengkap">Administrasi Tidak Lengkap</option>
+              <option value="Dikeluarkan (Profiling Petani)">Dikeluarkan (Profiling Petani)</option>
+            </select>
           </div>
         </div>
 
@@ -2396,8 +2462,17 @@
           </select>
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Catatan</label>
-          <textarea id="vaEditCatatanAdmin" rows="3" maxlength="255" class="w-full p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500" placeholder="Kosongkan jika LOLOS, atau isi catatan..."></textarea>
+          <div id="vaEditCatatanContainer" class="hidden">
+          <label class="block font-bold text-rose-700 mb-1">Alasan / Catatan Penolakan *</label>
+          <select id="vaEditCatatanAdmin" class="w-full p-2.5 border border-rose-300 rounded-xl bg-white focus:ring-2 focus:ring-rose-500">
+            <option value="">-- Pilih Alasan Penolakan --</option>
+            <option value="Administrasi Tidak Lengkap">Administrasi Tidak Lengkap</option>
+            <option value="Double Keanggotaan">Double Keanggotaan</option>
+            <option value="Lahan Dijual/Disewakan">Lahan Dijual/Disewakan</option>
+            <option value="Sewa Lahan Habis">Sewa Lahan Habis</option>
+            <option value="Lahan Salah (Tidak Valid)">Lahan Salah (Tidak Valid)</option>
+            <option value="Luasan Lahan Kurang">Luasan Lahan Kurang</option>
+          </select>
         </div>
         <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
           <button type="button" onclick="window.SIPETA.closeModal('modalVerifAdmin')" class="px-4 py-2 border border-slate-200 rounded-xl text-slate-600 hover:bg-slate-50 font-medium">Batal</button>
@@ -2878,6 +2953,262 @@
         <div class="flex justify-end gap-2 pt-3 border-t mt-4">
           <button type="button" onclick="window.SIPETA.closeModal('modalPembibitan')" class="px-4 py-2 border rounded-xl">Batal</button>
           <button type="submit" id="btnSaveBibit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-bold">Simpan Pembibitan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<!-- MODAL GAP PERTANAMAN -->
+  <div id="modalPertanaman" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden fade-in">
+      <div class="p-4 bg-slate-900 text-white flex justify-between items-center">
+        <div>
+          <h3 id="modalTanamTitle" class="text-sm font-bold">Form Pertanaman</h3>
+          <p class="text-[11px] text-emerald-300">Dasar data: Lahan LOLOS Verifikasi Admin</p>
+        </div>
+        <button type="button" onclick="window.SIPETA.closeModal('modalPertanaman')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-times"></i></button>
+      </div>
+      <form id="formPertanaman" class="p-5 overflow-y-auto space-y-4 text-xs" onsubmit="event.preventDefault(); window.SIPETA.savePertanaman();">
+        <input type="hidden" id="tanamId">
+
+        <!-- BAGIAN 1: IDENTITAS USER & PETANI -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="font-bold">ID Trader</label>
+            <input type="text" id="tanamTrader" readonly class="w-full p-2 border bg-slate-100 rounded text-slate-700 font-semibold">
+          </div>
+          <div>
+            <label class="font-bold">Field Force</label>
+            <input type="text" id="tanamFieldForce" readonly class="w-full p-2 border bg-slate-100 rounded text-slate-700 font-semibold">
+          </div>
+          <div>
+            <label class="font-bold">PIC Kemitraan</label>
+            <input type="text" id="tanamPic" readonly class="w-full p-2 border bg-slate-100 rounded text-blue-700 font-bold">
+          </div>
+
+          <div>
+            <label class="font-bold">Nama Koordinator *</label>
+            <select id="tanamKoor" required onchange="window.SIPETA.onTanamKoorChange()" class="w-full p-2 border rounded border-slate-300"></select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="font-bold">ID Petani *</label>
+            <select id="tanamPetaniId" required onchange="window.SIPETA.onTanamPetaniChange()" class="w-full p-2 border rounded border-slate-300"></select>
+          </div>
+
+          <div>
+            <label class="font-bold">Nama Petani</label>
+            <input type="text" id="tanamNamaPetani" readonly class="w-full p-2 border bg-slate-100 rounded text-slate-700 uppercase">
+          </div>
+          <div>
+            <label class="font-bold">Nama Alias</label>
+            <input type="text" id="tanamNamaAlias" readonly class="w-full p-2 border bg-slate-100 rounded text-slate-700 uppercase">
+          </div>
+          <div>
+            <label class="font-bold">Lokasi Kunjungan *</label>
+            <select id="tanamLokasi" required onchange="window.SIPETA.onTanamLokasiChange()" class="w-full p-2 border rounded border-slate-300 font-bold">
+              <option value="LAPANGAN">LAPANGAN</option>
+              <option value="GUDANG">GUDANG</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="font-bold">Kegiatan <span id="tanamKegiatanReq" class="text-rose-600 hidden">*</span></label>
+            <select id="tanamKegiatan" disabled class="w-full p-2 border rounded border-slate-300 bg-slate-100">
+              <option value="">-- Pilih Kegiatan --</option>
+              <option value="PENYALURAN BUFFER">PENYALURAN BUFFER</option>
+              <option value="PENYALURAN PUPUK">PENYALURAN PUPUK</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="font-bold">Tag Lokasi (Koordinat)</label>
+            <div class="flex gap-2">
+              <input type="text" id="tanamTagLokasi" class="w-full p-2 border rounded border-slate-300 font-mono" placeholder="Ketik koordinat atau klik Tag Lokasi">
+              <button type="button" onclick="window.SIPETA.getTanamLocation()" class="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-semibold whitespace-nowrap flex items-center gap-1.5">
+                <i class="fa-solid fa-location-crosshairs"></i> <span>Tag Lokasi</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- BAGIAN 2: IDENTITAS LAHAN (AUTO-FILL) -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="col-span-2 sm:col-span-4">
+            <label class="font-bold">ID Lahan (Lolos Verifikasi Admin) *</label>
+            <select id="tanamLahanId" required onchange="window.SIPETA.onTanamLahanChange()" class="w-full p-2 border rounded border-slate-300 bg-white font-semibold"></select>
+          </div>
+          <div>
+            <label class="font-bold text-slate-500">Cluster</label>
+            <input type="text" id="tanamCluster" readonly class="w-full p-2 border bg-slate-100 rounded uppercase">
+          </div>
+          <div>
+            <label class="font-bold text-slate-500">Nama Lahan</label>
+            <input type="text" id="tanamNamaLahan" readonly class="w-full p-2 border bg-slate-100 rounded uppercase">
+          </div>
+          <div>
+            <label class="font-bold text-slate-500">Desa</label>
+            <input type="text" id="tanamDesa" readonly class="w-full p-2 border bg-slate-100 rounded">
+          </div>
+          <div>
+            <label class="font-bold text-slate-500">Kecamatan</label>
+            <input type="text" id="tanamKecamatan" readonly class="w-full p-2 border bg-slate-100 rounded">
+          </div>
+          <div>
+            <label class="font-bold text-slate-500">Kabupaten</label>
+            <input type="text" id="tanamKabupaten" readonly class="w-full p-2 border bg-slate-100 rounded">
+          </div>
+          <div class="col-span-2">
+            <label class="font-bold text-slate-500">Koordinat Lahan</label>
+            <input type="text" id="tanamKoordinatLahan" readonly class="w-full p-2 border bg-slate-100 rounded font-mono">
+          </div>
+          <div>
+            <label class="font-bold text-emerald-700">Luas Admin (Ha)</label>
+            <input type="number" step="0.01" id="tanamLuasAdmin" readonly class="w-full p-2 border bg-emerald-50 text-emerald-800 font-bold rounded">
+          </div>
+        </div>
+
+        <!-- BAGIAN 3: STATUS TANAM & POPULASI -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="font-bold">Status Tanam *</label>
+            <select id="tanamStatus" required onchange="window.SIPETA.onTanamStatusChange()" class="w-full p-2 border rounded border-slate-300 font-bold">
+              <option value="TANAM">TANAM</option>
+              <option value="TIDAK TANAM">TIDAK TANAM</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="font-bold">Penyebab Tidak Tanam <span id="tanamPenyebabReq" class="text-rose-600 hidden">*</span></label>
+            <select id="tanamPenyebab" disabled class="w-full p-2 border rounded border-slate-300 bg-slate-100">
+              <option value="">-- Pilih Penyebab --</option>
+              <option value="BIBIT KURANG">BIBIT KURANG</option>
+              <option value="KEPEMILIKAN LAHAN">KEPEMILIKAN LAHAN</option>
+              <option value="MODAL">MODAL</option>
+              <option value="TENAGA KERJA">TENAGA KERJA</option>
+              <option value="TANAM KOMODITAS LAIN">TANAM KOMODITAS LAIN</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- DETAIL KHUSUS JIKA STATUS = TANAM -->
+        <div id="tanamDetailContainer" class="space-y-3 pt-2 border-t border-slate-100">
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div>
+              <label class="font-bold">Tanggal Tanam *</label>
+              <input type="date" id="tanamTanggal" onchange="window.SIPETA.calcTanamPeriode()" class="w-full p-2 border rounded border-slate-300">
+            </div>
+            <div>
+              <label class="font-bold text-emerald-700">Periode</label>
+              <input type="text" id="tanamPeriode" readonly class="w-full p-2 border bg-emerald-50 text-emerald-800 font-bold rounded">
+            </div>
+            <div>
+              <label class="font-bold">Rafraksi (%) *</label>
+              <select id="tanamRafraksi" onchange="window.SIPETA.calcTanamPopulasi()" class="w-full p-2 border rounded border-slate-300">
+                <option value="0">0%</option>
+                <option value="5">5%</option>
+                <option value="10">10%</option>
+                <option value="15">15%</option>
+                <option value="20">20%</option>
+                <option value="25">25%</option>
+                <option value="30">30%</option>
+                <option value="35">35%</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold">Jarak Tanam *</label>
+              <select id="tanamJarak" onchange="window.SIPETA.calcTanamPopulasi()" class="w-full p-2 border rounded border-slate-300">
+                <option value="">-- Pilih --</option>
+                <option value="SINGLE - 100x60">SINGLE - 100x60</option>
+                <option value="SINGLE - 90x50">SINGLE - 90x50</option>
+                <option value="DOUBLE - 80(90)x50">DOUBLE - 80(90)x50</option>
+                <option value="DOUBLE - 80(90)x40">DOUBLE - 80(90)x40</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold text-blue-700">Populasi</label>
+              <input type="number" id="tanamPopulasi" readonly class="w-full p-2 border bg-blue-50 text-blue-800 font-bold rounded">
+            </div>
+          </div>
+
+          <!-- VARIETAS DOMINAN & SEKUNDER -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="font-bold">Varietas Dominan *</label>
+              <select id="tanamVarDom" onchange="window.SIPETA.onTanamVarietasChange()" class="w-full p-2 border rounded border-slate-300"></select>
+            </div>
+            <div>
+              <label class="font-bold">Varietas Dominan (%) *</label>
+              <select id="tanamVarDomPersen" onchange="window.SIPETA.onTanamVarietasChange()" class="w-full p-2 border rounded border-slate-300"></select>
+            </div>
+            <div>
+              <label class="font-bold text-slate-500">Kelompok Dominan</label>
+              <input type="text" id="tanamKelDom" readonly class="w-full p-2 border bg-slate-100 rounded font-bold">
+            </div>
+
+            <div>
+              <label class="font-bold">Varietas Sekunder</label>
+              <select id="tanamVarSek" onchange="window.SIPETA.onTanamVarietasChange()" class="w-full p-2 border rounded border-slate-300"></select>
+            </div>
+            <div>
+              <label class="font-bold text-slate-500">Varietas Sekunder (%)</label>
+              <input type="number" id="tanamVarSekPersen" readonly class="w-full p-2 border bg-slate-100 rounded font-bold">
+            </div>
+            <div>
+              <label class="font-bold text-slate-500">Kelompok Sekunder</label>
+              <input type="text" id="tanamKelSek" readonly class="w-full p-2 border bg-slate-100 rounded font-bold">
+            </div>
+          </div>
+
+          <!-- TUMPANGSARI -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="font-bold">Tumpangsari *</label>
+              <select id="tanamTumpangsari" onchange="window.SIPETA.onTanamTumpangsariChange()" class="w-full p-2 border rounded border-slate-300 font-bold">
+                <option value="MONOKULTUR">MONOKULTUR</option>
+                <option value="TUMPANGSARI">TUMPANGSARI</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold">Tanaman Tumpangsari <span id="tanamSariReq" class="text-rose-600 hidden">*</span></label>
+              <select id="tanamTanamanSari" disabled onchange="window.SIPETA.onTanamTumpangsariChange()" class="w-full p-2 border rounded border-slate-300 bg-slate-100">
+                <option value="">-- Pilih Tanaman --</option>
+                <option value="BERO/BERA">BERO/BERA</option>
+                <option value="CABAI">CABAI</option>
+                <option value="BAWANG MERAH">BAWANG MERAH</option>
+                <option value="BAWANG PUTIH">BAWANG PUTIH</option>
+                <option value="KUBIS">KUBIS</option>
+                <option value="JAGUNG">JAGUNG</option>
+                <option value="TOMAT">TOMAT</option>
+                <option value="KENTANG">KENTANG</option>
+                <option value="SAYURAN LAIN">SAYURAN LAIN</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold">Umur Tanaman Tumpangsari (Hari) <span id="tanamUmurSariReq" class="text-rose-600 hidden">*</span></label>
+              <select id="tanamUmurSari" disabled class="w-full p-2 border rounded border-slate-300 bg-slate-100">
+                <option value="">-- Pilih Umur --</option>
+                <option value="0">0</option>
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="30">30</option>
+                <option value="40">40</option>
+                <option value="50">50</option>
+                <option value="60">60</option>
+                <option value="70">70</option>
+                <option value="80">80</option>
+                <option value="90">90</option>
+                <option value="100">100</option>
+                <option value="110">110</option>
+                <option value="120">120</option>
+                <option value="130">130</option>
+                <option value="140">140</option>
+                <option value="150">150</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t mt-4">
+          <button type="button" onclick="window.SIPETA.closeModal('modalPertanaman')" class="px-4 py-2 border rounded-xl">Batal</button>
+          <button type="submit" id="btnSaveTanam" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-bold">Simpan Pertanaman</button>
         </div>
       </form>
     </div>
@@ -3614,6 +3945,8 @@
 
         var btnAddBibit = document.getElementById('btnAddPembibitan');
         if (btnAddBibit) btnAddBibit.style.display = (isAdmin || isPIC || role === 'FIELD_FORCE') ? 'inline-flex' : 'none';
+        var btnAddTanam = document.getElementById('btnAddPertanaman');
+        if (btnAddTanam) btnAddTanam.style.display = (isAdmin || isPIC || role === 'FIELD_FORCE') ? 'inline-flex' : 'none';
 
         // Tampilkan Menu Admin Mobile
         var navAdminMobile = document.getElementById('navMenuAdminMobile');
@@ -3658,7 +3991,7 @@
 
       // 9. DATA STORE LOKAL & OPTIMISTIC CACHE
       var localStore = {
-        traders: [], koordinators: [], petani: [], lahan: [], users: [], picAssignments: [], stokOpname: [], serahTerima: [], distribusiBenih: [], sebarBenih: [], pembibitan: [], jadwalTanam: [], infoTambahan: []
+        traders: [], koordinators: [], petani: [], lahan: [], users: [], picAssignments: [], stokOpname: [], serahTerima: [], distribusiBenih: [], sebarBenih: [], pembibitan: [], pertanaman: [], jadwalTanam: [], infoTambahan: []
       };
 
       // 9b. MODE OFFLINE: ID sementara, tampilan gabungan, sinkronisasi antrean
@@ -4079,6 +4412,7 @@
         if (activePage === 'distribusi_benih') renderDistribusiBenih();
         if (activePage === 'gap_sebar') renderSebarBenih();
         if (activePage === 'gap_bibit') renderPembibitan();
+        if (activePage === 'gap_tanam') renderPertanaman();
       }
 
       // 11. RENDER DASHBOARD (RINGKASAN OPERASIONAL & KINERJA ORGANISASI)
@@ -5371,12 +5705,19 @@
           renderVerifikasiAdmin();
         }
         if (e.target && e.target.id === 'vaEditStatusAdmin') {
+          var elCatBox = document.getElementById('vaEditCatatanContainer');
           var elCat = document.getElementById('vaEditCatatanAdmin');
-          if (e.target.value === 'LOLOS') {
+          if (e.target.value === 'TIDAK LOLOS') {
+            elCatBox.classList.remove('hidden');
+            elCat.required = true;
+            if (!elCat.value) {
+              var stBadge = document.getElementById('vaEditStandarBadge').textContent;
+              if (stBadge.indexOf('0,3') !== -1) elCat.value = 'Luasan Lahan Kurang';
+            }
+          } else {
+            elCatBox.classList.add('hidden');
+            elCat.required = false;
             elCat.value = '';
-          } else if (!elCat.value.trim()) {
-            var stBadge = document.getElementById('vaEditStandarBadge').textContent;
-            if (stBadge.indexOf('0,3') !== -1) elCat.value = 'Lahan Kurang';
           }
         }
       });
@@ -5410,6 +5751,10 @@
 
         var editTrigger = e.target.closest('[data-va-edit-admin]');
         if (editTrigger) {
+          document.getElementById('vaEditStatusAdmin').value = editTrigger.getAttribute('data-va-status') || 'LOLOS';
+          document.getElementById('vaEditCatatanAdmin').value = editTrigger.getAttribute('data-va-catatan') || '';
+          document.getElementById('vaEditStatusAdmin').dispatchEvent(new Event('change', { bubbles: true }));
+          document.getElementById('modalVerifAdmin').classList.remove('hidden') 
           var lahanId = editTrigger.getAttribute('data-va-edit-admin');
           var lObj = localStore.lahan.find(function(x) { return x.id === lahanId; });
           if (!lObj) return;
@@ -9126,6 +9471,415 @@ function renderJadwalTanam(date) {
             loadAllData();
           } else showToast(res.message, 'error');
         }).catch(function(e) { btn.disabled = false; btn.innerText = 'Simpan Informasi'; showToast(e.message, 'error'); });
+      }
+
+      // ================= MODUL GAP: PERTANAMAN =================
+      var TANAM_VARIETAS_MAP = {
+        'KEMLOKO 2': 'REKOMENDASI', 'KEMLOKO 3': 'REKOMENDASI', 'KEMLOKO 4': 'REKOMENDASI',
+        'PELUS': 'REKOMENDASI', 'KENONGO PAKIS': 'REKOMENDASI',
+        'BOYOLALI': 'JAWA', 'JATONG': 'JAWA', 'PELUS TOALO': 'JAWA', 'ANDONG': 'JAWA',
+        'SOBLEM': 'JAWA', 'KOPENG': 'JAWA', 'SYAWAL': 'JAWA', 'KEMLOKO MUTAN': 'JAWA',
+        'KEMLOKO 1': 'JAWA', 'KEMLOKO 5': 'JAWA', 'KEMLOKO 6': 'JAWA', 'KEMLOKO 7': 'JAWA',
+        'KEMLOKO 8': 'JAWA', 'OTHER JAWA': 'JAWA',
+        'OTHER VIRGIN': 'VIRGIN', 'MANILA': 'VIRGIN', 'BAT': 'VIRGIN'
+      };
+
+      var TANAM_JARAK_MAP = {
+        'SINGLE - 100x60': 16500,
+        'SINGLE - 90x50': 22000,
+        'DOUBLE - 80(90)x50': 23500,
+        'DOUBLE - 80(90)x40': 29000
+      };
+
+      function getLolosAdminLahanList() {
+        var activeKoor = {};
+        (localStore.koordinators || []).forEach(function(k) {
+          if (k.status === 'AKTIF') activeKoor[k.id] = true;
+        });
+        var activePetani = {};
+        (localStore.petani || []).forEach(function(p) {
+          if (p.status === 'AKTIF' && activeKoor[p.koordinatorId]) activePetani[p.id] = true;
+        });
+        var lolosVerif = (localStore.lahan || []).filter(function(l) {
+          return l.status === 'AKTIF' && activePetani[l.petaniId] && String(l.statusVerifikasi || '').toUpperCase() === 'LOLOS';
+        });
+
+        var grpLuas = {};
+        lolosVerif.forEach(function(l) {
+          var luas = parseFloat(l.luasValidasi || l.luasHa) || 0;
+          var grp = getKlasterGroup(l.klasterValidasi || l.klaster);
+          if (!grpLuas[l.petaniId]) grpLuas[l.petaniId] = {};
+          grpLuas[l.petaniId][grp] = (grpLuas[l.petaniId][grp] || 0) + luas;
+        });
+
+        return lolosVerif.filter(function(l) {
+          var grp = getKlasterGroup(l.klasterValidasi || l.klaster);
+          var tot = Math.round(((grpLuas[l.petaniId] && grpLuas[l.petaniId][grp]) || 0) * 100) / 100;
+          var defSt = tot > 0.3 ? 'LOLOS' : 'TIDAK LOLOS';
+          var stAdmin = l.statusAdmin ? String(l.statusAdmin).trim().toUpperCase() : defSt;
+          return stAdmin === 'LOLOS';
+        });
+      }
+
+      function initTanamDropdownStatics() {
+        var varOpts = '<option value="">-- Pilih Varietas --</option>';
+        Object.keys(TANAM_VARIETAS_MAP).forEach(function(v) {
+          varOpts += '<option value="' + escapeHTML(v) + '">' + escapeHTML(v) + '</option>';
+        });
+        var elDom = document.getElementById('tanamVarDom');
+        var elSek = document.getElementById('tanamVarSek');
+        if (elDom && elDom.options.length <= 1) elDom.innerHTML = varOpts;
+        if (elSek && elSek.options.length <= 1) elSek.innerHTML = varOpts;
+
+        var elPersen = document.getElementById('tanamVarDomPersen');
+        if (elPersen && elPersen.options.length <= 1) {
+          var pOpts = '<option value="">-- % --</option>';
+          for (var p = 5; p <= 100; p += 5) {
+            pOpts += '<option value="' + p + '">' + p + '%</option>';
+          }
+          elPersen.innerHTML = pOpts;
+        }
+      }
+
+      function renderPertanaman() {
+        var tbody = document.getElementById('tbodyPertanaman');
+        if (!tbody) return;
+        var kw = (document.getElementById('filterTanamKeyword') ? document.getElementById('filterTanamKeyword').value : '').toLowerCase();
+        var stF = document.getElementById('filterTanamStatus') ? document.getElementById('filterTanamStatus').value : '';
+        var canEdit = currentUser && (currentUser.role === 'ADMIN' || currentUser.role === 'PIC' || currentUser.role === 'FIELD_FORCE');
+
+        var list = (localStore.pertanaman || []).filter(function(x) {
+          var matchKw = !kw ||
+            String(x.Petani_ID || '').toLowerCase().indexOf(kw) !== -1 ||
+            String(x.Nama_Petani || '').toLowerCase().indexOf(kw) !== -1 ||
+            String(x.ID_Lahan || '').toLowerCase().indexOf(kw) !== -1 ||
+            String(x.Varietas_Dominan || '').toLowerCase().indexOf(kw) !== -1;
+          var matchSt = !stF || String(x.Status_Tanam || '').toUpperCase() === stF;
+          return matchKw && matchSt;
+        });
+
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-400 italic">Belum ada data Pertanaman.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = list.map(function(x) {
+          var isTanam = String(x.Status_Tanam || '').toUpperCase() === 'TANAM';
+          var stBadge = isTanam
+            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">TANAM</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold">TIDAK TANAM</span><br><span class="text-[10px] text-rose-600">' + escapeHTML(x.Penyebab || '-') + '</span>';
+          var aksi = canEdit
+            ? '<button type="button" onclick="window.SIPETA.openTanamModal(\'' + escapeHTML(x.ID_Pertanaman) + '\')" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded" title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>'
+            : '<span class="text-slate-400 italic text-[10px]">View Only</span>';
+
+          return '<tr class="hover:bg-slate-50">' +
+            '<td class="p-3"><div class="font-semibold text-slate-800">' + escapeHTML(x.Tanggal_Tanam || '-') + '</div><div class="text-[10px] text-emerald-700 font-bold">' + escapeHTML(x.Periode || '-') + '</div></td>' +
+            '<td class="p-3"><div class="font-bold text-slate-800">' + escapeHTML(x.Petani_ID) + ' - ' + escapeHTML(x.Nama_Petani) + '</div><div class="text-[10px] text-slate-500">Koor: ' + escapeHTML(x.Nama_Koordinator || '-') + '</div></td>' +
+            '<td class="p-3"><div class="font-mono font-bold text-amber-800">' + escapeHTML(x.ID_Lahan) + '</div><div class="text-[10px] text-slate-600">' + escapeHTML(x.Nama_Lahan || '-') + ' &bull; <strong>' + (parseFloat(x.Luas_Admin_Ha) || 0).toFixed(2) + ' Ha</strong></div></td>' +
+            '<td class="p-3 text-center">' + stBadge + '</td>' +
+            '<td class="p-3"><div>' + escapeHTML(x.Jarak_Tanam || '-') + '</div><div class="text-[10px] font-bold text-blue-700">Pop: ' + (parseInt(x.Populasi, 10) || 0).toLocaleString('id-ID') + '</div></td>' +
+            '<td class="p-3"><div><strong>' + escapeHTML(x.Varietas_Dominan || '-') + '</strong> (' + escapeHTML(x.Varietas_Dominan_Persen || '0') + '%)</div><div class="text-[10px] text-slate-500">Sek: ' + escapeHTML(x.Varietas_Sekunder || '-') + ' (' + escapeHTML(x.Varietas_Sekunder_Persen || '0') + '%)</div></td>' +
+            '<td class="p-3"><div>' + escapeHTML(x.Tumpangsari || '-') + '</div><div class="text-[10px] text-slate-500">' + (x.Tanaman_Tumpangsari ? escapeHTML(x.Tanaman_Tumpangsari) + ' (' + escapeHTML(x.Umur_Tanaman_Tumpangsari) + ' hr)' : '-') + '</div></td>' +
+            '<td class="p-3 text-center">' + aksi + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function openTanamModal(id) {
+        initTanamDropdownStatics();
+        document.getElementById('formPertanaman').reset();
+        document.getElementById('tanamId').value = '';
+        document.getElementById('modalTanamTitle').innerText = id ? 'Edit Data Pertanaman' : 'Tambah Data Pertanaman';
+
+        // Auto-fill Trader, Field Force, PIC sesuai user login
+        var trdObj = (localStore.traders || []).find(function(t) { return t.id === currentUser.traderId; });
+        document.getElementById('tanamTrader').value = trdObj ? trdObj.name : (currentUser.traderId || 'ALL');
+        document.getElementById('tanamFieldForce').value = currentUser.fullname || currentUser.username || '-';
+
+        var autoPic = getPicForUser(currentUser);
+        if (autoPic === '-' && currentUser.role === 'PIC') {
+          autoPic = currentUser.fullname || currentUser.username || '-';
+        }
+        document.getElementById('tanamPic').value = autoPic;
+
+        // Populate Koordinator yang memiliki lahan LOLOS Verifikasi Admin
+        var lolosLahan = getLolosAdminLahanList();
+        var lolosPetaniIds = {};
+        lolosLahan.forEach(function(l) { lolosPetaniIds[l.petaniId] = true; });
+        var lolosKoorIds = {};
+        (localStore.petani || []).forEach(function(p) {
+          if (lolosPetaniIds[p.id]) lolosKoorIds[p.koordinatorId] = true;
+        });
+
+        var koorOpts = '<option value="">-- Pilih Koordinator --</option>';
+        (localStore.koordinators || []).filter(function(k) {
+          return k.status === 'AKTIF' && lolosKoorIds[k.id];
+        }).forEach(function(k) {
+          koorOpts += '<option value="' + escapeHTML(k.nama) + '" data-koor-id="' + k.id + '">' + escapeHTML(k.nama) + ' (' + escapeHTML(k.kodeSeri) + ')</option>';
+        });
+        document.getElementById('tanamKoor').innerHTML = koorOpts;
+        document.getElementById('tanamPetaniId').innerHTML = '<option value="">-- Pilih Petani --</option>';
+        document.getElementById('tanamLahanId').innerHTML = '<option value="">-- Pilih Lahan --</option>';
+
+        if (id) {
+          var rec = (localStore.pertanaman || []).find(function(x) { return x.ID_Pertanaman === id; });
+          if (rec) {
+            document.getElementById('tanamId').value = rec.ID_Pertanaman;
+            document.getElementById('tanamTrader').value = rec.ID_Trader || '';
+            document.getElementById('tanamFieldForce').value = rec.Field_Force || '';
+            document.getElementById('tanamPic').value = (rec.PIC_Kemitraan && rec.PIC_Kemitraan !== '-') ? rec.PIC_Kemitraan : autoPic;
+            document.getElementById('tanamKoor').value = rec.Nama_Koordinator || '';
+            onTanamKoorChange();
+            document.getElementById('tanamPetaniId').value = rec.Petani_ID || '';
+            onTanamPetaniChange();
+            document.getElementById('tanamLahanId').value = rec.ID_Lahan || '';
+            onTanamLahanChange();
+            document.getElementById('tanamLokasi').value = rec.Lokasi_Kunjungan || 'LAPANGAN';
+            onTanamLokasiChange();
+            document.getElementById('tanamKegiatan').value = rec.Kegiatan || '';
+            document.getElementById('tanamTagLokasi').value = rec.Tag_Lokasi || '';
+            document.getElementById('tanamStatus').value = rec.Status_Tanam || 'TANAM';
+            onTanamStatusChange();
+            document.getElementById('tanamPenyebab').value = rec.Penyebab || '';
+            document.getElementById('tanamTanggal').value = rec.Tanggal_Tanam ? String(rec.Tanggal_Tanam).slice(0, 10) : '';
+            document.getElementById('tanamPeriode').value = rec.Periode || '';
+            document.getElementById('tanamRafraksi').value = rec.Rafraksi_Persen !== '' ? String(rec.Rafraksi_Persen) : '0';
+            document.getElementById('tanamJarak').value = rec.Jarak_Tanam || '';
+            document.getElementById('tanamPopulasi').value = rec.Populasi || 0;
+            document.getElementById('tanamVarDom').value = rec.Varietas_Dominan || '';
+            document.getElementById('tanamVarDomPersen').value = rec.Varietas_Dominan_Persen || '';
+            document.getElementById('tanamVarSek').value = rec.Varietas_Sekunder || '';
+            onTanamVarietasChange();
+            document.getElementById('tanamTumpangsari').value = rec.Tumpangsari || 'MONOKULTUR';
+            onTanamTumpangsariChange();
+            document.getElementById('tanamTanamanSari').value = rec.Tanaman_Tumpangsari || '';
+            onTanamTumpangsariChange();
+            document.getElementById('tanamUmurSari').value = rec.Umur_Tanaman_Tumpangsari !== '' ? String(rec.Umur_Tanaman_Tumpangsari) : '';
+          }
+        } else {
+          onTanamLokasiChange();
+          onTanamStatusChange();
+          onTanamTumpangsariChange();
+        }
+
+        document.getElementById('modalPertanaman').classList.remove('hidden');
+      }
+
+      function onTanamKoorChange() {
+        var selKoor = document.getElementById('tanamKoor');
+        var opt = selKoor.options[selKoor.selectedIndex];
+        var koorId = opt ? opt.getAttribute('data-koor-id') : '';
+
+        // Jika PIC Kemitraan masih '-', ambil otomatis dari PIC milik Koordinator terpilih
+        var koorObj = (localStore.koordinators || []).find(function(k) { return k.id === koorId; });
+        var elPic = document.getElementById('tanamPic');
+        if (koorObj && koorObj.pic && koorObj.pic !== '-' && (!elPic.value || elPic.value === '-')) {
+          elPic.value = koorObj.pic;
+        }
+
+        var lolosLahan = getLolosAdminLahanList();
+        var lolosPetaniIds = {};
+        lolosLahan.forEach(function(l) { lolosPetaniIds[l.petaniId] = true; });
+
+        var pOpts = '<option value="">-- Pilih Petani --</option>';
+        (localStore.petani || []).filter(function(p) {
+          return p.koordinatorId === koorId && lolosPetaniIds[p.id];
+        }).forEach(function(p) {
+          pOpts += '<option value="' + escapeHTML(p.id) + '">' + escapeHTML(p.id) + ' - ' + escapeHTML(p.nama) + '</option>';
+        });
+        document.getElementById('tanamPetaniId').innerHTML = pOpts;
+        document.getElementById('tanamNamaPetani').value = '';
+        document.getElementById('tanamNamaAlias').value = '';
+        document.getElementById('tanamLahanId').innerHTML = '<option value="">-- Pilih Lahan --</option>';
+      }
+
+      function onTanamPetaniChange() {
+        var pid = document.getElementById('tanamPetaniId').value;
+        var pObj = (localStore.petani || []).find(function(p) { return p.id === pid; });
+        document.getElementById('tanamNamaPetani').value = pObj ? pObj.nama : '';
+        document.getElementById('tanamNamaAlias').value = pObj ? pObj.alias : '';
+
+        var lOpts = '<option value="">-- Pilih Lahan --</option>';
+        getLolosAdminLahanList().filter(function(l) { return l.petaniId === pid; }).forEach(function(l) {
+          lOpts += '<option value="' + escapeHTML(l.kodeLahan || l.id) + '" data-lahan-id="' + l.id + '">' + escapeHTML(l.kodeLahan || l.id) + ' / ' + escapeHTML(l.aliasLahan) + '</option>';
+        });
+        document.getElementById('tanamLahanId').innerHTML = lOpts;
+      }
+
+      function onTanamLahanChange() {
+        var selL = document.getElementById('tanamLahanId');
+        var opt = selL.options[selL.selectedIndex];
+        var lid = opt ? opt.getAttribute('data-lahan-id') : '';
+        var lObj = (localStore.lahan || []).find(function(l) { return l.id === lid; });
+        document.getElementById('tanamCluster').value = lObj ? (lObj.klasterValidasi || lObj.klaster || '') : '';
+        document.getElementById('tanamNamaLahan').value = lObj ? (lObj.aliasLahan || '') : '';
+        document.getElementById('tanamDesa').value = lObj ? (lObj.desa || '') : '';
+        document.getElementById('tanamKecamatan').value = lObj ? (lObj.kecamatan || '') : '';
+        document.getElementById('tanamKabupaten').value = lObj ? (lObj.kabupaten || '') : '';
+        document.getElementById('tanamKoordinatLahan').value = lObj ? (lObj.koordinat || '') : '';
+        document.getElementById('tanamLuasAdmin').value = lObj ? (parseFloat(lObj.luasValidasi || lObj.luasHa) || 0).toFixed(2) : '0.00';
+        calcTanamPopulasi();
+      }
+
+      function onTanamLokasiChange() {
+        var isGudang = document.getElementById('tanamLokasi').value === 'GUDANG';
+        var elKeg = document.getElementById('tanamKegiatan');
+        var elReq = document.getElementById('tanamKegiatanReq');
+        elKeg.disabled = !isGudang;
+        elKeg.required = isGudang;
+        elKeg.classList.toggle('bg-slate-100', !isGudang);
+        elReq.classList.toggle('hidden', !isGudang);
+        if (!isGudang) elKeg.value = '';
+      }
+
+      function getTanamLocation() {
+        if (!navigator.geolocation) {
+          showToast('Browser tidak mendukung GPS.', 'error');
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(function(pos) {
+          document.getElementById('tanamTagLokasi').value = pos.coords.latitude.toFixed(6) + ', ' + pos.coords.longitude.toFixed(6);
+          showToast('Koordinat berhasil diambil.', 'success');
+        }, function() {
+          showToast('Gagal mengambil lokasi GPS. Anda bisa mengetik koordinat secara manual.', 'warning');
+        });
+      }
+
+      function onTanamStatusChange() {
+        var isTidakTanam = document.getElementById('tanamStatus').value === 'TIDAK TANAM';
+        var elPen = document.getElementById('tanamPenyebab');
+        var elPenReq = document.getElementById('tanamPenyebabReq');
+        var detailBox = document.getElementById('tanamDetailContainer');
+
+        elPen.disabled = !isTidakTanam;
+        elPen.required = isTidakTanam;
+        elPen.classList.toggle('bg-slate-100', !isTidakTanam);
+        elPenReq.classList.toggle('hidden', !isTidakTanam);
+        if (!isTidakTanam) elPen.value = '';
+
+        detailBox.classList.toggle('hidden', isTidakTanam);
+        ['tanamTanggal', 'tanamJarak', 'tanamVarDom', 'tanamVarDomPersen'].forEach(function(id) {
+          var el = document.getElementById(id);
+          if (el) el.required = !isTidakTanam;
+        });
+      }
+
+      function calcTanamPeriode() {
+        var tgl = document.getElementById('tanamTanggal').value;
+        if (!tgl) { document.getElementById('tanamPeriode').value = ''; return; }
+        var d = new Date(tgl);
+        if (isNaN(d.getTime())) return;
+        var months = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
+        var day = d.getDate();
+        var week = day <= 7 ? 'I' : (day <= 14 ? 'II' : (day <= 21 ? 'III' : 'IV'));
+        document.getElementById('tanamPeriode').value = months[d.getMonth()] + ' ' + week;
+      }
+
+      function calcTanamPopulasi() {
+        var luas = parseFloat(document.getElementById('tanamLuasAdmin').value) || 0;
+        var jarak = document.getElementById('tanamJarak').value;
+        var konstanta = TANAM_JARAK_MAP[jarak] || 0;
+        var rafraksi = parseFloat(document.getElementById('tanamRafraksi').value) || 0;
+        var bruto = konstanta * luas;
+        var pop = Math.round(bruto - (bruto * (rafraksi / 100)));
+        document.getElementById('tanamPopulasi').value = pop;
+      }
+
+      function onTanamVarietasChange() {
+        var vDom = document.getElementById('tanamVarDom').value;
+        var vDomP = parseInt(document.getElementById('tanamVarDomPersen').value, 10) || 0;
+        var vSek = document.getElementById('tanamVarSek').value;
+
+        document.getElementById('tanamKelDom').value = TANAM_VARIETAS_MAP[vDom] || '';
+        document.getElementById('tanamVarSekPersen').value = vDomP > 0 ? Math.max(0, 100 - vDomP) : '';
+        document.getElementById('tanamKelSek').value = TANAM_VARIETAS_MAP[vSek] || '';
+      }
+
+      function onTanamTumpangsariChange() {
+        var isSari = document.getElementById('tanamTumpangsari').value === 'TUMPANGSARI';
+        var elTan = document.getElementById('tanamTanamanSari');
+        var elUmur = document.getElementById('tanamUmurSari');
+        var req1 = document.getElementById('tanamSariReq');
+        var req2 = document.getElementById('tanamUmurSariReq');
+
+        elTan.disabled = !isSari;
+        elTan.required = isSari;
+        elTan.classList.toggle('bg-slate-100', !isSari);
+        req1.classList.toggle('hidden', !isSari);
+
+        if (!isSari) {
+          elTan.value = '';
+          elUmur.value = '';
+          elUmur.disabled = true;
+          elUmur.required = false;
+          elUmur.classList.add('bg-slate-100');
+          req2.classList.add('hidden');
+          return;
+        }
+
+        var isBera = elTan.value === 'BERO/BERA';
+        if (isBera) {
+          elUmur.value = '0';
+          elUmur.disabled = true;
+          elUmur.required = false;
+          elUmur.classList.add('bg-slate-100');
+          req2.classList.add('hidden');
+        } else {
+          elUmur.disabled = false;
+          elUmur.required = true;
+          elUmur.classList.remove('bg-slate-100');
+          req2.classList.remove('hidden');
+        }
+      }
+
+      function savePertanaman() {
+        var payload = {
+          id: document.getElementById('tanamId').value,
+          ID_Trader: document.getElementById('tanamTrader').value,
+          Field_Force: document.getElementById('tanamFieldForce').value,
+          PIC_Kemitraan: document.getElementById('tanamPic').value,
+          Nama_Koordinator: document.getElementById('tanamKoor').value,
+          Petani_ID: document.getElementById('tanamPetaniId').value,
+          Nama_Petani: document.getElementById('tanamNamaPetani').value,
+          Nama_Alias: document.getElementById('tanamNamaAlias').value,
+          Lokasi_Kunjungan: document.getElementById('tanamLokasi').value,
+          Kegiatan: document.getElementById('tanamKegiatan').value,
+          Tag_Lokasi: document.getElementById('tanamTagLokasi').value.trim(),
+          ID_Lahan: document.getElementById('tanamLahanId').value,
+          Cluster: document.getElementById('tanamCluster').value,
+          Nama_Lahan: document.getElementById('tanamNamaLahan').value,
+          Desa: document.getElementById('tanamDesa').value,
+          Kecamatan: document.getElementById('tanamKecamatan').value,
+          Kabupaten: document.getElementById('tanamKabupaten').value,
+          Koordinat: document.getElementById('tanamKoordinatLahan').value,
+          Luas_Admin_Ha: parseFloat(document.getElementById('tanamLuasAdmin').value) || 0,
+          Status_Tanam: document.getElementById('tanamStatus').value,
+          Penyebab: document.getElementById('tanamPenyebab').value,
+          Tanggal_Tanam: document.getElementById('tanamTanggal').value,
+          Periode: document.getElementById('tanamPeriode').value,
+          Rafraksi_Persen: document.getElementById('tanamRafraksi').value,
+          Jarak_Tanam: document.getElementById('tanamJarak').value,
+          Populasi: parseInt(document.getElementById('tanamPopulasi').value, 10) || 0,
+          Varietas_Dominan: document.getElementById('tanamVarDom').value,
+          Varietas_Dominan_Persen: document.getElementById('tanamVarDomPersen').value,
+          Kelompok_Dominan: document.getElementById('tanamKelDom').value,
+          Varietas_Sekunder: document.getElementById('tanamVarSek').value,
+          Varietas_Sekunder_Persen: document.getElementById('tanamVarSekPersen').value,
+          Kelompok_Sekunder: document.getElementById('tanamKelSek').value,
+          Tumpangsari: document.getElementById('tanamTumpangsari').value,
+          Tanaman_Tumpangsari: document.getElementById('tanamTanamanSari').value,
+          Umur_Tanaman_Tumpangsari: document.getElementById('tanamUmurSari').value
+        };
+
+        hybridSave({
+          listKey: 'pertanaman',
+          idField: 'ID_Pertanaman',
+          payload: payload,
+          recordObj: Object.assign({}, payload, { ID_Pertanaman: payload.id }),
+          modalId: 'modalPertanaman',
+          serverFn: 'savePertanaman',
+          successMsg: 'Data Pertanaman tersimpan & disinkronkan di latar belakang.'
+        });
       } 
 
       // EXPOSE FUNGSI GLOBAL KE WINDOW UNTUK EVENT HANDLER HTML
@@ -9229,7 +9983,20 @@ function renderJadwalTanam(date) {
         toggleCatatanVerifikasi: toggleCatatanVerifikasi,
         filterVerifikasiTable: renderVerifikasi,
         openVerifikasiModal: openVerifikasiModal,
-        saveVerifikasiLahan: saveVerifikasiLahan
+        saveVerifikasiLahan: saveVerifikasiLahan,
+        renderPertanaman: renderPertanaman,
+        openTanamModal: openTanamModal,
+        onTanamKoorChange: onTanamKoorChange,
+        onTanamPetaniChange: onTanamPetaniChange,
+        onTanamLahanChange: onTanamLahanChange,
+        onTanamLokasiChange: onTanamLokasiChange,
+        getTanamLocation: getTanamLocation,
+        onTanamStatusChange: onTanamStatusChange,
+        calcTanamPeriode: calcTanamPeriode,
+        calcTanamPopulasi: calcTanamPopulasi,
+        onTanamVarietasChange: onTanamVarietasChange,
+        onTanamTumpangsariChange: onTanamTumpangsariChange,
+        savePertanaman: savePertanaman,
       };
 
       // 22. DOM READY BOOTSTRAP
