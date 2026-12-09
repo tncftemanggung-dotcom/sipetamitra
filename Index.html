@@ -2462,8 +2462,16 @@
           </select>
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Catatan</label>
-          <textarea id="vaEditCatatanAdmin" rows="3" maxlength="255" class="w-full p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500" placeholder="Kosongkan jika LOLOS, atau isi catatan..."></textarea>
+          <label class="block font-bold text-slate-700 mb-1">Catatan <span id="vaEditCatatanReq" class="text-rose-600 hidden">*</span></label>
+          <select id="vaEditCatatanAdmin" class="w-full p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 bg-slate-100" disabled>
+            <option value="">-- Pilih Alasan --</option>
+            <option value="Administrasi Tidak Lengkap">Administrasi Tidak Lengkap</option>
+            <option value="Double Keanggotaan">Double Keanggotaan</option>
+            <option value="Lahan Dijual/Disewakan">Lahan Dijual/Disewakan</option>
+            <option value="Sewa Lahan Habis">Sewa Lahan Habis</option>
+            <option value="Lahan Salah (Tidak Valid)">Lahan Salah (Tidak Valid)</option>
+            <option value="Luasan Lahan Kurang">Luasan Lahan Kurang</option>
+          </select>
         </div>
         <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
           <button type="button" onclick="window.SIPETA.closeModal('modalVerifAdmin')" class="px-4 py-2 border border-slate-200 rounded-xl text-slate-600 hover:bg-slate-50 font-medium">Batal</button>
@@ -2523,7 +2531,7 @@
           <div><label class="font-bold text-blue-700">Konversi Luas (ha)</label><input type="number" step="0.01" id="srtKonversi" readonly class="w-full p-2 border bg-blue-50 text-blue-800 font-bold rounded"></div>
           <div class="col-span-2"><label class="font-bold">Penerima (Field Force) *</label><select id="srtPenerima" required class="w-full p-2 border rounded border-slate-300"></select></div>
           <div class="col-span-2"><label class="font-bold">Mengetahui (Default)</label><input type="text" id="srtMengetahui" readonly value="Slamet Suradi" class="w-full p-2 border bg-slate-100 rounded text-slate-500"></div>
-          <div class="col-span-4"><label class="font-bold">Keterangan / Catatan</label><input type="text" id="srtKet" class="w-full p-2 border rounded border-slate-300 uppercase"></div>
+          <div class="col-span-2 sm:col-span-4"><label class="font-bold">Keterangan / Catatan</label><input type="text" id="srtKet" class="w-full p-2 border rounded border-slate-300 uppercase"></div>
         </div>
         
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t">
@@ -4731,7 +4739,7 @@
           var isStandarOk = totalGrpLuas > 0.3;
           var defaultStatus = isStandarOk ? 'LOLOS' : 'TIDAK LOLOS';
           var stAdmin = l.statusAdmin ? String(l.statusAdmin).trim().toUpperCase() : defaultStatus;
-          var defaultCatatan = stAdmin === 'LOLOS' ? '' : (!isStandarOk ? 'Lahan Kurang' : '');
+          var defaultCatatan = stAdmin === 'LOLOS' ? '' : (!isStandarOk ? 'Luasan Lahan Kurang' : '');
           var catAdmin = (l.statusAdmin && l.catatanAdmin !== undefined) ? l.catatanAdmin : defaultCatatan;
 
           if (stAdmin === 'LOLOS') {
@@ -5649,7 +5657,7 @@
                 ? '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold">LOLOS</span>'
                 : '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold">TIDAK LOLOS</span>';
 
-              var defaultCatatan = statusAdmin === 'LOLOS' ? '' : (!isStandarOk ? 'Lahan Kurang' : '');
+              var defaultCatatan = statusAdmin === 'LOLOS' ? '' : (!isStandarOk ? 'Luasan Lahan Kurang' : '');
               var catatanAdmin = (l.statusAdmin && l.catatanAdmin !== undefined) ? l.catatanAdmin : defaultCatatan;
 
               var aksiBtn = canEditAdmin
@@ -5685,6 +5693,22 @@
         }
       }
 
+      function toggleVaCatatan(autoFill) {
+        var st = document.getElementById('vaEditStatusAdmin').value;
+        var elCat = document.getElementById('vaEditCatatanAdmin');
+        var req = document.getElementById('vaEditCatatanReq');
+        var isTidak = (st === 'TIDAK LOLOS');
+        elCat.disabled = !isTidak;
+        elCat.required = isTidak;
+        elCat.classList.toggle('bg-slate-100', !isTidak);
+        if (req) req.classList.toggle('hidden', !isTidak);
+        if (!isTidak) { elCat.value = ''; return; }
+        if (autoFill && !elCat.value) {
+          var stBadge = document.getElementById('vaEditStandarBadge').textContent;
+          if (stBadge.indexOf('0,3') !== -1) elCat.value = 'Luasan Lahan Kurang';
+        }
+      }
+
       document.addEventListener('input', function(e) {
         if (e.target && e.target.id === 'filterVerifAdminKeyword') {
           renderVerifikasiAdmin();
@@ -5695,15 +5719,7 @@
         if (e.target && (e.target.id === 'filterVerifAdminTrader' || e.target.id === 'filterVerifAdminKoordinator')) {
           renderVerifikasiAdmin();
         }
-        if (e.target && e.target.id === 'vaEditStatusAdmin') {
-          var elCat = document.getElementById('vaEditCatatanAdmin');
-          if (e.target.value === 'LOLOS') {
-            elCat.value = '';
-          } else if (!elCat.value.trim()) {
-            var stBadge = document.getElementById('vaEditStandarBadge').textContent;
-            if (stBadge.indexOf('0,3') !== -1) elCat.value = 'Lahan Kurang';
-          }
-        }
+        if (e.target && e.target.id === 'vaEditStatusAdmin') { toggleVaCatatan(true); }
       });
 
       document.addEventListener('click', function(e) {
@@ -5745,7 +5761,20 @@
           badgeEl.textContent = standarText;
           badgeEl.className = standarText === 'OK' ? 'font-bold text-emerald-700' : 'font-bold text-rose-600';
           document.getElementById('vaEditStatusAdmin').value = editTrigger.getAttribute('data-va-status') || 'LOLOS';
-          document.getElementById('vaEditCatatanAdmin').value = editTrigger.getAttribute('data-va-catatan') || '';
+          var elCat = document.getElementById('vaEditCatatanAdmin');
+          Array.prototype.slice.call(elCat.querySelectorAll('option[data-legacy]')).forEach(function(o) { o.remove(); });
+          var catVal = editTrigger.getAttribute('data-va-catatan') || '';
+          if (catVal.trim().toLowerCase() === 'lahan kurang') catVal = 'Luasan Lahan Kurang';
+          var adaDiDaftar = Array.prototype.some.call(elCat.options, function(o) { return o.value === catVal; });
+          if (catVal && !adaDiDaftar) {
+            var optLegacy = document.createElement('option');
+            optLegacy.value = catVal;
+            optLegacy.textContent = catVal + ' (data lama)';
+            optLegacy.setAttribute('data-legacy', '1');
+            elCat.appendChild(optLegacy);
+          }
+          elCat.value = catVal;
+          toggleVaCatatan(false);
           document.getElementById('modalVerifAdmin').classList.remove('hidden');
         }
       });
@@ -5753,22 +5782,25 @@
       document.addEventListener('submit', function(e) {
         if (e.target && e.target.id === 'formVerifAdmin') {
           e.preventDefault();
+          var statusAdmin = document.getElementById('vaEditStatusAdmin').value;
+          var catatanAdmin = document.getElementById('vaEditCatatanAdmin').value.trim();
+          if (statusAdmin === 'TIDAK LOLOS' && !catatanAdmin) {
+            showToast('Alasan wajib dipilih jika status TIDAK LOLOS.', 'warning');
+            return;
+          }
+          if (statusAdmin === 'LOLOS') catatanAdmin = '';
           var payload = {
             id: document.getElementById('vaEditLahanId').value,
-            statusAdmin: document.getElementById('vaEditStatusAdmin').value,
-            catatanAdmin: document.getElementById('vaEditCatatanAdmin').value.trim()
+            statusAdmin: statusAdmin,
+            catatanAdmin: catatanAdmin
           };
           hybridSave({
-            listKey: 'lahan',
-            idField: 'id',
-            payload: payload,
-            recordObj: payload,
-            modalId: 'modalVerifAdmin',
-            serverFn: 'saveVerifikasiAdmin',
+            listKey: 'lahan', idField: 'id', payload: payload, recordObj: payload,
+            modalId: 'modalVerifAdmin', serverFn: 'saveVerifikasiAdmin',
             successMsg: 'Status Admin tersimpan & disinkronkan di latar belakang.'
           });
         }
-      });     
+      });
 
 // 14.5 RENDER VERIFIKASI LAHAN & LOGIKA FORM
       function renderVerifikasi() {
