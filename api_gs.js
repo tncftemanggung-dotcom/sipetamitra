@@ -1,12 +1,12 @@
 /**
- * api.gs - Versi 5.5.4
+ * api.gs - Versi 5.5.6
  * API Router untuk SIPETA MITRA (Vercel PWA <-> Google Apps Script)
- * Sinkron dengan code.gs (9.5.4) & index.html (5.5.4)
+ * Sinkron dengan code_gs (9.5.6) & index_5.5.6A.html
  */
 
-var API_VERSION = '5.5.4';
+var API_VERSION = '5.5.6';
 
-// Daftar seluruh fungsi di code.gs yang boleh dipanggil oleh frontend Vercel
+// Daftar seluruh fungsi di code.gs yang boleh dipanggil oleh frontend Vercel (23 fungsi)
 var ALLOWED_API_FUNCTIONS = [
   // Auth & Session
   'loginUser',
@@ -28,13 +28,14 @@ var ALLOWED_API_FUNCTIONS = [
   'saveVerifikasiLahan',
   'saveVerifikasiAdmin',
 
-  // Logistik Benih & Pembibitan
+  // Logistik Benih & GAP
   'saveStokOpname',
   'deleteStokOpname',
   'saveSerahTerima',
   'saveDistribusiBenih',
   'saveSebarBenih',
   'savePembibitan',
+  'savePertanaman',
 
   // Konfigurasi Beranda (Menu Administrator: Jadwal & Info)
   'saveJadwalTanam',
@@ -63,7 +64,14 @@ function doGet(e) {
 
   // Jika dipanggil langsung lewat URL Web App GAS tanpa parameter API, tampilkan HTML bawaan
   if (typeof HtmlService !== 'undefined' && !params.fn) {
-    return HtmlService.createTemplateFromFile('index')
+    var template;
+    try {
+      template = HtmlService.createTemplateFromFile('Index');
+    } catch (err) {
+      template = HtmlService.createTemplateFromFile('index');
+    }
+    template.runtimeMode = 'production';
+    return template
       .evaluate()
       .setTitle('SIPETA MITRA - Sistem Pengelolaan Data Mitra')
       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
