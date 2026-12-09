@@ -15,6 +15,7 @@
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <!-- Google Fonts: Plus Jakarta Sans -->
@@ -1063,12 +1064,12 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h1 class="text-xl font-bold text-slate-900">Laporan & Rekapitulasi Registrasi</h1>
-              <p class="text-xs text-slate-500">Tinjau agregasi data terpadu dan unduh berkas CSV / Spreadsheet</p>
+              <p class="text-xs text-slate-500">Tinjau agregasi data terpadu dan unduh berkas Excel (XLSX)</p>
             </div>
             <div class="flex items-center gap-2">
-              <button type="button" onclick="window.SIPETA.exportData('csv')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-2">
-                <i class="fa-solid fa-file-csv"></i>
-                <span>Unduh CSV</span>
+              <button type="button" onclick="window.SIPETA.exportData('xlsx')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-2">
+                <i class="fa-solid fa-file-excel"></i>
+                <span>Unduh Excel</span>
               </button>
             </div>
           </div>
@@ -1097,11 +1098,15 @@
               </select>
             </div>
             <div>
-              <label class="block font-semibold text-slate-600 mb-1">Total Terhitung</label>
-              <div id="reportSummaryBox" class="p-2 bg-slate-50 rounded-lg font-bold text-slate-800 flex items-center justify-between">
-                <span>0 Baris Data</span>
-                <span id="reportLuasHaBadge" class="text-emerald-700">0.00 Ha</span>
-              </div>
+              <label class="block font-semibold text-slate-600 mb-1">Fase</label>
+              <select id="reportFase" onchange="window.SIPETA.generateReport()" class="w-full p-2 border border-slate-200 rounded-lg">
+                <option value="">Semua Fase</option>
+                <option value="REGISTRASI">Registrasi (belum verifikasi lahan)</option>
+                <option value="VL_LOLOS">Verifikasi Lahan - Lolos</option>
+                <option value="VL_TIDAK">Verifikasi Lahan - Tidak Lolos</option>
+                <option value="VA_LOLOS">Verifikasi Admin - Lolos</option>
+                <option value="VA_TIDAK">Verifikasi Admin - Tidak Lolos</option>
+              </select>
             </div>
           </div>
 
@@ -6327,107 +6332,213 @@ function openVerifikasiModal(lahanId) {
       }
 
       // 17. LAPORAN & EKSPOR
-      function generateReport() {
-        var rType = document.getElementById('reportType').value;
+      function reportAdminStatusMap() {
+        var grpMap = {};
+        localStore.lahan.forEach(function(l) {
+          if (l.status !== 'AKTIF' || String(l.statusVerifikasi || '').toUpperCase() !== 'LOLOS') return;
+          var luasVal = parseFloat(l.luasValidasi);
+          if (isNaN(luasVal) || luasVal <= 0) luasVal = parseFloat(l.luasHa) || 0;
+          var g = getKlasterGroup(l.klasterValidasi || l.klaster);
+          grpMap[l.petaniId] = grpMap[l.petaniId] || {};
+          grpMap[l.petaniId][g] = (grpMap[l.petaniId][g] || 0) + luasVal;
+        });
+        return grpMap;
+      }
+
+      function reportLahanFase(l, grpMap) {
+        var vl = String(l.statusVerifikasi || '').toUpperCase();
+        var res = { vl: vl || 'BELUM', va: '-' };
+        if (vl === 'LOLOS') {
+          var g = getKlasterGroup(l.klasterValidasi || l.klaster);
+          var tot = Math.round((((grpMap[l.petaniId] || {})[g]) || 0) * 100) / 100;
+          res.va = l.statusAdmin ? String(l.statusAdmin).trim().toUpperCase() : (tot > 0.3 ? 'LOLOS' : 'TIDAK LOLOS');
+        }
+        return res;
+      }
+
+      function reportLahanMatchFase(l, fase, grpMap) {
+        if (!fase) return true;
+        var f = reportLahanFase(l, grpMap);
+        if (fase === 'REGISTRASI') return f.vl === 'BELUM';
+        if (fase === 'VL_LOLOS') return f.vl === 'LOLOS';
+        if (fase === 'VL_TIDAK') return f.vl === 'TIDAK LOLOS';
+        if (fase === 'VA_LOLOS') return f.va === 'LOLOS';
+        if (fase === 'VA_TIDAK') return f.va === 'TIDAK LOLOS';
+        return true;
+      }
+
+      function getReportRows(rType) {
         var rTrader = document.getElementById('reportTrader').value;
         var rStatus = document.getElementById('reportStatus').value;
+        var rFase = document.getElementById('reportFase').value;
+        var grpMap = reportAdminStatusMap();
+        var okStatus = function(st) { return rStatus === 'ALL' || st === 'AKTIF'; };
+        var faseLahan = function(l) { return reportLahanMatchFase(l, rFase, grpMap); };
 
-        var thead = document.getElementById('theadReport');
-        var tbody = document.getElementById('tbodyReport');
-        var sumBox = document.getElementById('reportSummaryBox');
-        var luasBadge = document.getElementById('reportLuasHaBadge');
-
-        thead.innerHTML = ''; tbody.innerHTML = '';
-
-        if (rType === 'REKAP_PETANI') {
-          thead.innerHTML = '<tr><th class="p-2.5">ID Petani</th><th class="p-2.5">Nama Petani</th><th class="p-2.5">Koordinator</th><th class="p-2.5">Trader</th><th class="p-2.5">Status Petani</th><th class="p-2.5">Permodalan</th><th class="p-2.5">Status</th></tr>';
-          var listP = localStore.petani.filter(function(p) {
-            return (!rTrader || p.traderId === rTrader) && (rStatus === 'ALL' || p.status === 'AKTIF');
-          });
-          sumBox.children[0].innerText = listP.length + ' Petani';
-          luasBadge.innerText = '';
-          listP.forEach(function(p) {
-            var koor = localStore.koordinators.find(function(k) { return k.id === p.koordinatorId; });
-            var trd = localStore.traders.find(function(t) { return t.id === p.traderId; });
-            var tr = document.createElement('tr');
-            tr.innerHTML = '<td class="p-2.5 font-mono font-bold">' + escapeHTML(p.id) + '</td><td class="p-2.5">' + escapeHTML(p.nama) + '</td><td class="p-2.5">' + escapeHTML(koor ? koor.nama : '-') + '</td><td class="p-2.5">' + escapeHTML(trd ? trd.name : '-') + '</td><td class="p-2.5">' + escapeHTML(p.statusPetani) + '</td><td class="p-2.5">' + escapeHTML(p.permodalan) + '</td><td class="p-2.5">' + escapeHTML(p.status) + '</td>';
-            tbody.appendChild(tr);
-          });
-        } else if (rType === 'REKAP_LAHAN') {
-          thead.innerHTML = '<tr><th class="p-2.5">Kode Lahan</th><th class="p-2.5">Nama Petani</th><th class="p-2.5">Alias Lahan</th><th class="p-2.5">Luas (Ha)</th><th class="p-2.5">Klaster</th><th class="p-2.5">Kepemilikan</th><th class="p-2.5">Status</th></tr>';
-          var totalL = 0;
-          var listL = localStore.lahan.filter(function(l) {
-            return (!rTrader || l.traderId === rTrader) && (rStatus === 'ALL' || l.status === 'AKTIF');
-          });
-          listL.forEach(function(l) {
-            totalL += parseFloat(l.luasHa) || 0;
-            var petani = localStore.petani.find(function(p) { return p.id === l.petaniId; });
-            var tr = document.createElement('tr');
-            tr.innerHTML = '<td class="p-2.5 font-mono font-bold text-amber-800">' + escapeHTML(l.kodeLahan) + '</td><td class="p-2.5">' + escapeHTML(petani ? petani.nama : '-') + '</td><td class="p-2.5">' + escapeHTML(l.aliasLahan) + '</td><td class="p-2.5 font-mono font-bold text-emerald-700">' + parseFloat(l.luasHa).toFixed(2) + '</td><td class="p-2.5">' + escapeHTML(l.klaster) + '</td><td class="p-2.5">' + escapeHTML(l.kepemilikan) + '</td><td class="p-2.5">' + escapeHTML(l.status) + '</td>';
-            tbody.appendChild(tr);
-          });
-          sumBox.children[0].innerText = listL.length + ' Bidang Lahan';
-          luasBadge.innerText = 'Total ' + totalL.toFixed(2) + ' Ha';
-        } else {
-          thead.innerHTML = '<tr><th class="p-2.5">Kode Seri</th><th class="p-2.5">Trader</th><th class="p-2.5">PIC</th><th class="p-2.5">Nama Koordinator</th><th class="p-2.5">No. HP</th><th class="p-2.5">Profil</th><th class="p-2.5">Status</th></tr>';
-          var listK = localStore.koordinators.filter(function(k) {
-            return (!rTrader || k.traderId === rTrader) && (rStatus === 'ALL' || k.status === 'AKTIF');
-          });
-          sumBox.children[0].innerText = listK.length + ' Koordinator';
-          luasBadge.innerText = '';
-          listK.forEach(function(k) {
-            var trd = localStore.traders.find(function(item) { return item.id === k.traderId; });
-            var tr = document.createElement('tr');
-            tr.innerHTML = '<td class="p-2.5 font-mono font-bold">' + escapeHTML(k.kodeSeri) + '</td><td class="p-2.5">' + escapeHTML(trd ? trd.name : '-') + '</td><td class="p-2.5 font-bold text-blue-700">' + escapeHTML(k.pic || '-') + '</td><td class="p-2.5">' + escapeHTML(k.nama) + '</td><td class="p-2.5">' + escapeHTML(k.noHp) + '</td><td class="p-2.5">' + escapeHTML(k.profil) + '</td><td class="p-2.5">' + escapeHTML(k.status) + '</td>';
-            tbody.appendChild(tr);
+        if (rType === 'REKAP_LAHAN') {
+          return localStore.lahan.filter(function(l) {
+            return (!rTrader || l.traderId === rTrader) && okStatus(l.status) && faseLahan(l);
           });
         }
+        var petaniLolosFase = {};
+        if (rFase) {
+          localStore.lahan.forEach(function(l) { if (faseLahan(l)) petaniLolosFase[l.petaniId] = true; });
+        }
+        var listP = localStore.petani.filter(function(p) {
+          return (!rTrader || p.traderId === rTrader) && okStatus(p.status) && (!rFase || petaniLolosFase[p.id]);
+        });
+        if (rType === 'REKAP_PETANI') return listP;
+        var koorFase = {};
+        if (rFase) listP.forEach(function(p) { koorFase[p.koordinatorId] = true; });
+        return localStore.koordinators.filter(function(k) {
+          return (!rTrader || k.traderId === rTrader) && okStatus(k.status) && (!rFase || koorFase[k.id]);
+        });
+      }
+
+      function getReportColumns(rType) {
+        var findKoor = function(id) { return localStore.koordinators.find(function(k) { return k.id === id; }); };
+        var findTrader = function(id) { return localStore.traders.find(function(t) { return t.id === id; }); };
+        var findPetani = function(id) { return localStore.petani.find(function(x) { return x.id === id; }); };
+        var txt = function(v) { return v == null || v === '' ? '' : String(v); };
+        var grpMap = reportAdminStatusMap();
+
+        if (rType === 'REKAP_PETANI') {
+          return [
+            { h: 'ID Petani', v: function(p) { return txt(p.id); }, cls: 'font-mono font-bold' },
+            { h: 'Nama Petani', v: function(p) { return txt(p.nama); } },
+            { h: 'Alias', v: function(p) { return txt(p.alias); } },
+            { h: 'NIK', v: function(p) { return txt(p.nik); }, cls: 'font-mono' },
+            { h: 'No. HP', v: function(p) { return txt(p.noHp); }, cls: 'font-mono' },
+            { h: 'Koordinator', v: function(p) { var k = findKoor(p.koordinatorId); return k ? k.nama : ''; } },
+            { h: 'Trader', v: function(p) { var t = findTrader(p.traderId); return t ? t.name : ''; } },
+            { h: 'Kabupaten', v: function(p) { return txt(p.kabupaten); } },
+            { h: 'Kecamatan', v: function(p) { return txt(p.kecamatan); } },
+            { h: 'Desa', v: function(p) { return txt(p.desa); } },
+            { h: 'Dusun', v: function(p) { return txt(p.dusun); } },
+            { h: 'Status Petani', v: function(p) { return txt(p.statusPetani); } },
+            { h: 'Permodalan', v: function(p) { return txt(p.permodalan); } },
+            { h: 'Tenaga Kerja', v: function(p) { return txt(p.tenagaKerja); } },
+            { h: 'Jumlah Lahan', v: function(p) { return localStore.lahan.filter(function(l) { return l.petaniId === p.id; }).length; }, num: true },
+            { h: 'Status', v: function(p) { return txt(p.status); } }
+          ];
+        }
+        if (rType === 'REKAP_LAHAN') {
+          return [
+            { h: 'Kode Lahan', v: function(l) { return txt(l.kodeLahan); }, cls: 'font-mono font-bold text-amber-800' },
+            { h: 'No. Urut', v: function(l) { return l.nomorUrut == null ? '' : Number(l.nomorUrut); }, num: true },
+            { h: 'ID Petani', v: function(l) { return txt(l.petaniId); }, cls: 'font-mono' },
+            { h: 'Petani Pemilik', v: function(l) { var p = findPetani(l.petaniId); return p ? p.nama : ''; } },
+            { h: 'Alias Lahan', v: function(l) { return txt(l.aliasLahan); } },
+            { h: 'Trader', v: function(l) { var t = findTrader(l.traderId); return t ? t.name : ''; } },
+            { h: 'Kabupaten', v: function(l) { return txt(l.kabupaten); } },
+            { h: 'Kecamatan', v: function(l) { return txt(l.kecamatan); } },
+            { h: 'Desa', v: function(l) { return txt(l.desa); } },
+            { h: 'Dusun', v: function(l) { return txt(l.dusun); } },
+            { h: 'Luas (Ha)', v: function(l) { return parseFloat(l.luasHa) || 0; }, num: true, dec: 2, cls: 'font-mono font-bold text-emerald-700' },
+            { h: 'Klaster', v: function(l) { return txt(l.klaster); } },
+            { h: 'Status Alas', v: function(l) { return txt(l.statusAlas); } },
+            { h: 'Kepemilikan', v: function(l) { return txt(l.kepemilikan); } },
+            { h: 'Tanaman Sebelumnya', v: function(l) { return txt(l.tanamanSebelum); } },
+            { h: 'Umur Tanaman', v: function(l) { return l.umurTanaman === '' || l.umurTanaman == null ? '' : Number(l.umurTanaman); }, num: true },
+            { h: 'Ketebalan', v: function(l) { return txt(l.ketebalan); } },
+            { h: 'Luas Validasi (Ha)', v: function(l) { var n = parseFloat(l.luasValidasi); return isNaN(n) ? '' : n; }, num: true, dec: 2 },
+            { h: 'Klaster Validasi', v: function(l) { return txt(l.klasterValidasi); } },
+            { h: 'Koordinat', v: function(l) { return txt(l.koordinat); } },
+            { h: 'Irigasi', v: function(l) { return txt(l.irigasi); } },
+            { h: 'Tekstur Tanah', v: function(l) { return txt(l.teksturTanah); } },
+            { h: 'Arah Lereng', v: function(l) { return txt(l.arahLereng); } },
+            { h: 'Kemiringan', v: function(l) { return txt(l.kemiringan); } },
+            { h: 'Ketinggian', v: function(l) { return txt(l.ketinggian); } },
+            { h: 'Verif Lahan', v: function(l) { return reportLahanFase(l, grpMap).vl; } },
+            { h: 'Catatan Verif Lahan', v: function(l) { return txt(l.catatanVerifikasi); } },
+            { h: 'Verif Admin', v: function(l) { return reportLahanFase(l, grpMap).va; } },
+            { h: 'Catatan Verif Admin', v: function(l) { return txt(l.catatanAdmin); } },
+            { h: 'Status', v: function(l) { return txt(l.status); } }
+          ];
+        }
+        return [
+          { h: 'Kode Seri', v: function(k) { return txt(k.kodeSeri); }, cls: 'font-mono font-bold' },
+          { h: 'Nama Koordinator', v: function(k) { return txt(k.nama); } },
+          { h: 'NIK', v: function(k) { return txt(k.nik); }, cls: 'font-mono' },
+          { h: 'No. HP', v: function(k) { return txt(k.noHp); }, cls: 'font-mono' },
+          { h: 'Trader', v: function(k) { var t = findTrader(k.traderId); return t ? t.name : ''; } },
+          { h: 'PIC', v: function(k) { return txt(k.pic || '-'); }, cls: 'font-bold text-blue-700' },
+          { h: 'Profil', v: function(k) { return txt(k.profil); } },
+          { h: 'Kabupaten', v: function(k) { return txt(k.kabupaten); } },
+          { h: 'Kecamatan', v: function(k) { return txt(k.kecamatan); } },
+          { h: 'Desa', v: function(k) { return txt(k.desa); } },
+          { h: 'Dusun', v: function(k) { return txt(k.dusun); } },
+          { h: 'Jumlah Petani', v: function(k) { return localStore.petani.filter(function(p) { return p.koordinatorId === k.id; }).length; }, num: true },
+          { h: 'Status', v: function(k) { return txt(k.status); } }
+        ];
+      }
+
+      function generateReport() {
+        var rType = document.getElementById('reportType').value;
+        var thead = document.getElementById('theadReport');
+        var tbody = document.getElementById('tbodyReport');
+        var rows = getReportRows(rType);
+        var cols = getReportColumns(rType);
+
+        thead.innerHTML = '<tr><th class="p-2.5 whitespace-nowrap">No</th>' + cols.map(function(c) {
+          return '<th class="p-2.5 whitespace-nowrap">' + escapeHTML(c.h) + '</th>';
+        }).join('') + '</tr>';
+
+        var html = '';
+        rows.forEach(function(r, i) {
+          html += '<tr><td class="p-2.5 text-slate-400">' + (i + 1) + '</td>' + cols.map(function(c) {
+            var v = c.v(r);
+            if (c.dec && v !== '') v = Number(v).toFixed(c.dec);
+            return '<td class="p-2.5 whitespace-nowrap ' + (c.cls || '') + '">' + escapeHTML(String(v)) + '</td>';
+          }).join('') + '</tr>';
+        });
+        if (!rows.length) html = '<tr><td class="p-4 text-center text-slate-400" colspan="' + (cols.length + 1) + '">Tidak ada data sesuai filter.</td></tr>';
+        tbody.innerHTML = html;
       }
 
       function exportData(format) {
         var rType = document.getElementById('reportType').value;
-        var rTrader = document.getElementById('reportTrader').value;
-        var rStatus = document.getElementById('reportStatus').value;
+        var rows = getReportRows(rType);
+        var cols = getReportColumns(rType);
+        var sheetName = rType === 'REKAP_PETANI' ? 'Rekap Petani' : (rType === 'REKAP_LAHAN' ? 'Rekap Lahan' : 'Rekap Koordinator');
 
-        var csv = [];
-        if (rType === 'REKAP_PETANI') {
-          csv.push(['ID Petani', 'Nama', 'Alias', 'NIK', 'Koordinator', 'Trader', 'Status Petani', 'Permodalan', 'Status Aktif']);
-          localStore.petani.filter(function(p) {
-            return (!rTrader || p.traderId === rTrader) && (rStatus === 'ALL' || p.status === 'AKTIF');
-          }).forEach(function(p) {
-            var k = localStore.koordinators.find(function(item) { return item.id === p.koordinatorId; });
-            var t = localStore.traders.find(function(item) { return item.id === p.traderId; });
-            csv.push([p.id, p.nama, p.alias, "'" + p.nik, k ? k.nama : '', t ? t.name : '', p.statusPetani, p.permodalan, p.status]);
+        var data = [['No'].concat(cols.map(function(c) { return c.h; }))];
+        rows.forEach(function(r, i) {
+          data.push([i + 1].concat(cols.map(function(c) { return c.v(r); })));
+        });
+
+        var tgl = new Date().toISOString().slice(0, 10);
+        var baseName = 'Laporan_' + rType + '_' + tgl;
+
+        if (typeof XLSX !== 'undefined') {
+          var ws = XLSX.utils.aoa_to_sheet(data);
+          ws['!cols'] = data[0].map(function(_, ci) {
+            var w = 8;
+            data.forEach(function(r) { w = Math.max(w, String(r[ci] == null ? '' : r[ci]).length + 2); });
+            return { wch: Math.min(w, 40) };
           });
-        } else if (rType === 'REKAP_LAHAN') {
-          csv.push(['Kode Lahan', 'Petani Pemilik', 'Alias Lahan', 'Luas Ha', 'Klaster', 'Status Alas', 'Kepemilikan', 'Status Aktif']);
-          localStore.lahan.filter(function(l) {
-            return (!rTrader || l.traderId === rTrader) && (rStatus === 'ALL' || l.status === 'AKTIF');
-          }).forEach(function(l) {
-            var p = localStore.petani.find(function(item) { return item.id === l.petaniId; });
-            csv.push([l.kodeLahan, p ? p.nama : '', l.aliasLahan, l.luasHa, l.klaster, l.statusAlas, l.kepemilikan, l.status]);
-          });
-        } else {
-          csv.push(['Kode Seri', 'Trader', 'PIC', 'Nama Koordinator', 'NIK', 'No HP', 'Profil', 'Desa', 'Kecamatan', 'Status']);
-          localStore.koordinators.filter(function(k) {
-            return (!rTrader || k.traderId === rTrader) && (rStatus === 'ALL' || k.status === 'AKTIF');
-          }).forEach(function(k) {
-            var t = localStore.traders.find(function(item) { return item.id === k.traderId; });
-            csv.push([k.kodeSeri, t ? t.name : '', k.pic || '-', k.nama, "'" + k.nik, "'" + k.noHp, k.profil, k.desa, k.kecamatan, k.status]);
-          });
+          ws['!freeze'] = { xSplit: 0, ySplit: 1 };
+          var wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, ws, sheetName);
+          XLSX.writeFile(wb, baseName + '.xlsx');
+          showToast('Berkas Excel berhasil diunduh.', 'success');
+          return;
         }
 
-        var csvContent = 'data:text/csv;charset=utf-8,' + csv.map(function(e) { return e.join(','); }).join('\n');
-        var encodedUri = encodeURI(csvContent);
+        // Cadangan bila pustaka XLSX belum termuat (mis. offline): unduh CSV
+        var csv = data.map(function(r) {
+          return r.map(function(c) { return '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"'; }).join(',');
+        }).join('\n');
+        var blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
         var link = document.createElement('a');
-        link.setAttribute('href', encodedUri);
-        link.setAttribute('download', 'Laporan_' + rType + '_' + new Date().toISOString().slice(0, 10) + '.csv');
+        link.href = URL.createObjectURL(blob);
+        link.download = baseName + '.csv';
         document.body.appendChild(link);
         link.click();
         link.remove();
-        showToast('Berkas CSV berhasil diunduh.', 'success');
+        showToast('Pustaka Excel belum termuat, berkas diunduh sebagai CSV.', 'warning');
       }
-      
+
       // 18. MODAL MANAGERS & UTILITY SIGNATURE
       function openKoordinatorModal() {
         document.getElementById('formKoordinator').reset();
