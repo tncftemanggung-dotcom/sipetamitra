@@ -3911,7 +3911,15 @@
         var isReadOnly = role === 'TRADER' || role === 'MANAGER';
         var canFilterTrader = isAdmin || isPIC || isManager;
 
-        document.getElementById('adminMenuGroup').style.display = isAdmin ? 'block' : 'none';
+        // Tampilkan grup Administrator untuk ADMIN (semua) & PIC (hanya Jadwal & Info)
+        var adminMenuGroup = document.getElementById('adminMenuGroup');
+        if (adminMenuGroup) {
+          adminMenuGroup.style.display = (isAdmin || isPIC) ? 'block' : 'none';
+          adminMenuGroup.querySelectorAll('button[data-page]').forEach(function(btn) {
+            var p = btn.getAttribute('data-page');
+            btn.style.display = (p === 'beranda_config' ? (isAdmin || isPIC) : isAdmin) ? 'flex' : 'none';
+          });
+        }
 
         // Tampilkan Menu Verifikasi hanya untuk ADMIN atau PIC
         var navVerifikasi = document.getElementById('navMenuVerifikasiGroup');
@@ -3952,9 +3960,16 @@
         var btnAddTanam = document.getElementById('btnAddPertanaman');
         if (btnAddTanam) btnAddTanam.style.display = (isAdmin || isPIC || role === 'FIELD_FORCE') ? 'inline-flex' : 'none';
 
-        // Tampilkan Menu Admin Mobile
+        // Tampilkan Menu Admin Mobile untuk ADMIN (semua) & PIC (hanya Jadwal & Info)
         var navAdminMobile = document.getElementById('navMenuAdminMobile');
-        if (navAdminMobile) navAdminMobile.style.display = isAdmin ? 'flex' : 'none';
+        if (navAdminMobile) {
+          navAdminMobile.style.display = (isAdmin || isPIC) ? 'flex' : 'none';
+          navAdminMobile.querySelectorAll('#popupAdminMobile button').forEach(function(btn) {
+            var oc = btn.getAttribute('onclick') || '';
+            var isJadwalInfo = oc.indexOf("'beranda_config'") !== -1;
+            btn.style.display = (isJadwalInfo ? (isAdmin || isPIC) : isAdmin) ? 'flex' : 'none';
+          });
+        }
 
         // Toggle Filter Trader Global
         var trdFilters = ['filterDashboardTrader', 'filterKoorTrader', 'filterPetaniTrader', 'filterVerifikasiTrader', 'filterVerifAdminTrader', 'wrapperReportTrader'];
