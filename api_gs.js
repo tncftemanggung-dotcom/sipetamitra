@@ -1,12 +1,12 @@
 /**
- * api.gs - Versi 5.5.6
+ * api.gs - Versi 9.6
  * API Router untuk SIPETA MITRA (Vercel PWA <-> Google Apps Script)
- * Sinkron dengan code_gs (9.5.6) & index_5.5.6A.html
+ * Sinkron dengan code_gs(9.6).js & Index_9.6.html
  */
 
-var API_VERSION = '5.5.6';
+var API_VERSION = '9.6.0';
 
-// Daftar seluruh fungsi di code.gs yang boleh dipanggil oleh frontend Vercel (23 fungsi)
+// Daftar seluruh fungsi di code.gs yang boleh dipanggil oleh frontend Vercel (24 fungsi)
 var ALLOWED_API_FUNCTIONS = [
   // Auth & Session
   'loginUser',
@@ -37,9 +37,10 @@ var ALLOWED_API_FUNCTIONS = [
   'savePembibitan',
   'savePertanaman',
 
-  // Konfigurasi Beranda (Menu Administrator: Jadwal & Info)
+  // Konfigurasi Beranda & Profil Petani (Admin & PIC)
   'saveJadwalTanam',
   'saveInfoTambahan',
+  'saveProfilPetani',
 
   // Profil & Spesimen Tanda Tangan
   'updateUserProfilePhoto',
