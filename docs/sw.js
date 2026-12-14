@@ -1,5 +1,5 @@
-// sw.js - Versi 5.5.6 (Sinkron dengan index_5.5.6A.html & code_gs 9.5.6)
-const CACHE_NAME = 'sipeta-mitra-v5.5.6';
+// sw.js - Versi 9.6 (Sinkron dengan Index_9.6.html & code_gs(9.6).js)
+const CACHE_NAME = 'sipeta-mitra-v9.6.0';
 const APP_SHELL = [
   './',
   './index.html',
@@ -49,7 +49,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-First untuk halaman HTML agar perubahan UI terbaru (v5.5.6) langsung dimuat saat online
+  // Network-First untuk halaman HTML agar perubahan UI terbaru (v9.6) langsung dimuat saat online
   if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
     event.respondWith(
       fetch(req)

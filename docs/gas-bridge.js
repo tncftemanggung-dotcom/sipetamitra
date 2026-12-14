@@ -1,4 +1,4 @@
-// gas-bridge.js - Versi 5.5.6 (Sinkron dengan index_5.5.6A.html & code_gs 9.5.6)
+// gas-bridge.js - Versi 9.6 (Sinkron dengan Index_9.6.html & code_gs(9.6).js)
 (function () {
   'use strict';
 
@@ -24,6 +24,7 @@
     'savePertanaman',
     'saveJadwalTanam',
     'saveInfoTambahan',
+    'saveProfilPetani',
     'updateUserProfilePhoto',
     'updateUserSignature'
   ];
