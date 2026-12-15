@@ -10768,6 +10768,178 @@ function renderJadwalTanam(date) {
       });
 
     })();
+  </script>  
+  <!-- OVERRIDE GPS OFFLINE (SEBAR BENIH & PERTANAMAN) -->
+  <script>
+    (function () {
+      'use strict';
+      if (!window.SIPETA) return;
+
+      var activeGpsWatch = null;
+
+      function gpsToast(message, type) {
+        var container = document.getElementById('toastContainer');
+        if (!container) { alert(message); return; }
+        var toast = document.createElement('div');
+        var bgClass = type === 'error' ? 'bg-rose-600' : (type === 'warning' ? 'bg-amber-600' : 'bg-emerald-600');
+        var icon = type === 'error' ? 'fa-circle-exclamation' : (type === 'warning' ? 'fa-triangle-exclamation' : 'fa-circle-check');
+        toast.className = bgClass + ' text-white text-xs px-4 py-3 rounded-xl shadow-lg flex items-center justify-between gap-3 pointer-events-auto fade-in';
+
+        var wrap = document.createElement('div');
+        wrap.className = 'flex items-center gap-2';
+        var ico = document.createElement('i');
+        ico.className = 'fa-solid ' + icon;
+        var span = document.createElement('span');
+        span.textContent = message;
+        wrap.appendChild(ico);
+        wrap.appendChild(span);
+        toast.appendChild(wrap);
+
+        container.appendChild(toast);
+        setTimeout(function () {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.3s ease';
+          setTimeout(function () { toast.remove(); }, 300);
+        }, 4000);
+      }
+
+      function stopActiveGpsWatch() {
+        if (!activeGpsWatch) return;
+        if (activeGpsWatch.watchId !== null && navigator.geolocation) {
+          navigator.geolocation.clearWatch(activeGpsWatch.watchId);
+        }
+        clearTimeout(activeGpsWatch.maxTimer);
+        clearTimeout(activeGpsWatch.refineTimer);
+        if (activeGpsWatch.btn) {
+          activeGpsWatch.btn.innerHTML = activeGpsWatch.defaultHtml;
+        }
+        activeGpsWatch = null;
+      }
+
+      function acquireOfflineGps(inputId, btnEl, defaultHtml) {
+        if (!navigator.geolocation) {
+          gpsToast('Perangkat/browser tidak mendukung GPS.', 'error');
+          return;
+        }
+
+        var inputLoc = document.getElementById(inputId);
+        if (!inputLoc) return;
+
+        // Jika tombol ditekan lagi saat mencari: pakai hasil terbaik atau batalkan
+        if (activeGpsWatch && activeGpsWatch.inputId === inputId) {
+          if (activeGpsWatch.bestPos) {
+            var pBest = activeGpsWatch.bestPos;
+            var accBest = Math.round(pBest.coords.accuracy || 0);
+            inputLoc.value = pBest.coords.latitude.toFixed(6) + ', ' + pBest.coords.longitude.toFixed(6);
+            stopActiveGpsWatch();
+            gpsToast('Koordinat GPS digunakan (akurasi ±' + accBest + ' m).', 'success');
+          } else {
+            stopActiveGpsWatch();
+            gpsToast('Pencarian satelit GPS dibatalkan.', 'warning');
+          }
+          return;
+        }
+
+        stopActiveGpsWatch();
+
+        var state = {
+          inputId: inputId,
+          btn: btnEl,
+          defaultHtml: defaultHtml,
+          watchId: null,
+          bestPos: null,
+          maxTimer: null,
+          refineTimer: null
+        };
+        activeGpsWatch = state;
+
+        if (btnEl) {
+          btnEl.innerHTML = '<i class="fa-solid fa-satellite-dish fa-beat-fade"></i> <span>Kunci Satelit...</span>';
+        }
+
+        function finishWithPos(pos) {
+          var lat = pos.coords.latitude.toFixed(6);
+          var lng = pos.coords.longitude.toFixed(6);
+          var acc = Math.round(pos.coords.accuracy || 0);
+          inputLoc.value = lat + ', ' + lng;
+          stopActiveGpsWatch();
+          gpsToast('Koordinat GPS terkunci (akurasi ±' + acc + ' m).', 'success');
+        }
+
+        state.maxTimer = setTimeout(function () {
+          if (state.bestPos) {
+            finishWithPos(state.bestPos);
+          } else {
+            stopActiveGpsWatch();
+            gpsToast('Satelit GPS belum terkunci (60 dtk). Pastikan GPS HP aktif, pindah ke area terbuka, lalu coba lagi.', 'error');
+          }
+        }, 60000);
+
+        state.watchId = navigator.geolocation.watchPosition(
+          function (pos) {
+            if (activeGpsWatch !== state) return;
+            var acc = Math.round(pos.coords.accuracy || 999);
+            if (!state.bestPos || acc <= (state.bestPos.coords.accuracy || 999)) {
+              state.bestPos = pos;
+              inputLoc.value = pos.coords.latitude.toFixed(6) + ', ' + pos.coords.longitude.toFixed(6);
+            }
+
+            if (acc <= 25) {
+              finishWithPos(state.bestPos);
+              return;
+            }
+
+            if (btnEl) {
+              btnEl.innerHTML = '<i class="fa-solid fa-satellite-dish fa-beat-fade"></i> <span>±' + acc + 'm (Tunggu...)</span>';
+            }
+
+            if (!state.refineTimer) {
+              state.refineTimer = setTimeout(function () {
+                if (activeGpsWatch === state && state.bestPos) {
+                  finishWithPos(state.bestPos);
+                }
+              }, 8000);
+            }
+          },
+          function (err) {
+            if (activeGpsWatch !== state) return;
+            if (err.code === 1) {
+              stopActiveGpsWatch();
+              gpsToast('Izin lokasi ditolak. Aktifkan izin Lokasi Presisi (Precise) di pengaturan HP.', 'error');
+            } else if (err.code === 3) {
+              if (state.bestPos) {
+                finishWithPos(state.bestPos);
+              } else {
+                stopActiveGpsWatch();
+                gpsToast('Waktu pencarian satelit habis. Pindah ke area terbuka lalu coba lagi.', 'error');
+              }
+            }
+          },
+          { enableHighAccuracy: true, timeout: 60000, maximumAge: 15000 }
+        );
+      }
+
+      window.SIPETA.getSebarLocation = function () {
+        var btn = document.getElementById('btnGetSebarLoc');
+        acquireOfflineGps('sebarTagLokasi', btn, '<i class="fa-solid fa-location-crosshairs"></i> <span>Ambil Lokasi</span>');
+      };
+
+      window.SIPETA.getTanamLocation = function () {
+        var btn = document.querySelector('#modalPertanaman button[onclick*="getTanamLocation"]');
+        acquireOfflineGps('tanamTagLokasi', btn, '<i class="fa-solid fa-location-crosshairs"></i> <span>Tag Lokasi</span>');
+      };
+
+      // Hentikan pencarian GPS otomatis jika modal ditutup
+      var origCloseModal = window.SIPETA.closeModal;
+      if (typeof origCloseModal === 'function') {
+        window.SIPETA.closeModal = function (modalId) {
+          if (modalId === 'modalSebarBenih' || modalId === 'modalPertanaman') {
+            stopActiveGpsWatch();
+          }
+          return origCloseModal(modalId);
+        };
+      }
+    })();
   </script>
 </body>
 </html>
