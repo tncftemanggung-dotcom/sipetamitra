@@ -3974,7 +3974,7 @@
             currentUser = res.user;
             localStorage.setItem('sipeta_token', res.token);
             localStorage.setItem('sipeta_user', JSON.stringify(res.user));
-            onLoginSuccess();
+            onLoginSuccess(true);
           } else {
             showToast(res.message, 'error');
           }
@@ -3996,6 +3996,7 @@
       }
 
       function doLogout() {
+        idbDelete();
         showFullPageLoading('Keluar dari sistem...');
         gasRun('destroySession', sessionToken).finally(function() {
           hideFullPageLoading();
@@ -4012,6 +4013,7 @@
       }
 
       function handleSessionExpired() {
+        idbDelete();
         sessionToken = null;
         currentUser = null;
         localStorage.removeItem('sipeta_token');
@@ -4022,7 +4024,7 @@
         showToast('Sesi Anda telah berakhir. Silakan login kembali.', 'warning');
       }
 
-      function onLoginSuccess() {
+      function onLoginSuccess(isFreshLogin) {
         if (window.PWA && PWA.flush) { setTimeout(function() { PWA.flush(); }, 0); }
         document.getElementById('viewLogin').classList.add('hidden');
         document.getElementById('viewApp').classList.remove('hidden');
@@ -4055,7 +4057,7 @@
 
         applyRolePermissions();
         showPage('beranda');
-        loadAllData();
+        startDataSession(isFreshLogin);
       }
 
       function applyRolePermissions() {
@@ -4169,6 +4171,35 @@
         traders: [], koordinators: [], petani: [], lahan: [], users: [], picAssignments: [], stokOpname: [], serahTerima: [], distribusiBenih: [], sebarBenih: [], pembibitan: [], pertanaman: [], jadwalTanam: [], infoTambahan: [], profilPetani: []
       };
 
+      // 9a. DATA LOKAL PERMANEN (IndexedDB): data diunduh sekali di awal sesi login
+      var IDB_NAME = 'sipeta_local'; var IDB_STORE = 'snapshot'; var IDB_KEY = 'main';
+      var lastDownloadAt = 0; var persistTimer = null;
+      function emptyStore() { return { traders: [], koordinators: [], petani: [], lahan: [], users: [], picAssignments: [], stokOpname: [], serahTerima: [], distribusiBenih: [], sebarBenih: [], pembibitan: [], pertanaman: [], jadwalTanam: [], infoTambahan: [], profilPetani: [] }; }
+      function idbOpen() { return new Promise(function(resolve, reject) { if (!window.indexedDB) { reject(new Error('IndexedDB tidak tersedia')); return; } var req = indexedDB.open(IDB_NAME, 1); req.onupgradeneeded = function() { req.result.createObjectStore(IDB_STORE); }; req.onsuccess = function() { resolve(req.result); }; req.onerror = function() { reject(req.error); }; }); }
+      function idbGet() { return idbOpen().then(function(db) { return new Promise(function(resolve, reject) { var r = db.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get(IDB_KEY); r.onsuccess = function() { resolve(r.result || null); }; r.onerror = function() { reject(r.error); }; }); }); }
+      function idbPut(val) { return idbOpen().then(function(db) { return new Promise(function(resolve, reject) { var tx = db.transaction(IDB_STORE, 'readwrite'); tx.objectStore(IDB_STORE).put(val, IDB_KEY); tx.oncomplete = function() { resolve(); }; tx.onerror = function() { reject(tx.error); }; }); }); }
+      function idbDelete() { clearTimeout(persistTimer); return idbOpen().then(function(db) { return new Promise(function(resolve) { var tx = db.transaction(IDB_STORE, 'readwrite'); tx.objectStore(IDB_STORE).delete(IDB_KEY); tx.oncomplete = function() { resolve(); }; tx.onerror = function() { resolve(); }; }); }).catch(function() {}); }
+      function persistLocal() {
+        if (!currentUser) return;
+        clearTimeout(persistTimer);
+        persistTimer = setTimeout(function() {
+          if (!currentUser) return;
+          idbPut({ owner: currentUser.username, savedAt: Date.now(), downloadedAt: lastDownloadAt, data: localStore }).catch(function() {});
+        }, 600);
+      }
+      function startDataSession(isFreshLogin) {
+        if (isFreshLogin) { loadAllData(); return; }
+        idbGet().then(function(snap) {
+          if (snap && snap.data && snap.owner === currentUser.username) {
+            localStore = Object.assign(emptyStore(), snap.data);
+            lastDownloadAt = snap.downloadedAt || snap.savedAt || 0;
+            populateFilterDropdowns(); renderCurrentPage();
+            var jam = lastDownloadAt ? new Date(lastDownloadAt).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-';
+            showToast('Memakai data lokal (diunduh ' + jam + '). Tekan Refresh Data untuk memperbarui.', 'success');
+          } else { loadAllData(); }
+        }).catch(function() { loadAllData(); });
+      }
+
       // 9b. MODE OFFLINE: ID sementara, tampilan gabungan, sinkronisasi antrean
       function newTmpId() {
         return 'TMP-' + ('000000' + Math.floor(Math.random() * 0xFFFFFF).toString(16)).slice(-6).toUpperCase();
@@ -4180,6 +4211,7 @@
       var pendingSyncCount = 0;
 
       function updateHybridBadge() {
+        persistLocal();
         var badge = document.getElementById('hybridSyncBadge');
         if (!badge) {
           badge = document.createElement('div');
@@ -4444,7 +4476,9 @@
           }
           if (res.success) {
             offlineOverlay(res.data).then(function(merged) {
-              localStore = merged;
+              localStore = Object.assign(emptyStore(), merged);
+              lastDownloadAt = Date.now();
+              persistLocal();
               populateFilterDropdowns();
               renderCurrentPage();
             });
@@ -4453,7 +4487,7 @@
           }
         }).catch(function(err) {
           refreshIcons.forEach(function(icon) { icon.classList.remove('fa-spin'); });
-          showToast(err.message, 'error');
+          showToast('Tidak ada sinyal. Aplikasi tetap memakai data lokal yang tersimpan.', 'warning');
         });
       }
 
