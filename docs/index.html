@@ -10800,7 +10800,7 @@ function renderJadwalTanam(date) {
           toast.style.opacity = '0';
           toast.style.transition = 'opacity 0.3s ease';
           setTimeout(function () { toast.remove(); }, 300);
-        }, 4000);
+        }, 4500);
       }
 
       function stopActiveGpsWatch() {
@@ -10810,6 +10810,7 @@ function renderJadwalTanam(date) {
         }
         clearTimeout(activeGpsWatch.maxTimer);
         clearTimeout(activeGpsWatch.refineTimer);
+        clearTimeout(activeGpsWatch.fallbackTimer);
         if (activeGpsWatch.btn) {
           activeGpsWatch.btn.innerHTML = activeGpsWatch.defaultHtml;
         }
@@ -10848,8 +10849,10 @@ function renderJadwalTanam(date) {
           defaultHtml: defaultHtml,
           watchId: null,
           bestPos: null,
+          lastErrCode: null,
           maxTimer: null,
-          refineTimer: null
+          refineTimer: null,
+          fallbackTimer: null
         };
         activeGpsWatch = state;
 
@@ -10857,21 +10860,39 @@ function renderJadwalTanam(date) {
           btnEl.innerHTML = '<i class="fa-solid fa-satellite-dish fa-beat-fade"></i> <span>Kunci Satelit...</span>';
         }
 
-        function finishWithPos(pos) {
+        function finishWithPos(pos, labelNote) {
           var lat = pos.coords.latitude.toFixed(6);
           var lng = pos.coords.longitude.toFixed(6);
           var acc = Math.round(pos.coords.accuracy || 0);
           inputLoc.value = lat + ', ' + lng;
+          try {
+            localStorage.setItem('sipeta_last_gps', JSON.stringify({ lat: lat, lng: lng, acc: acc, ts: Date.now() }));
+          } catch (e) {}
           stopActiveGpsWatch();
-          gpsToast('Koordinat GPS terkunci (akurasi ±' + acc + ' m).', 'success');
+          var suffix = labelNote ? (' [' + labelNote + ']') : '';
+          gpsToast('Koordinat GPS terkunci (akurasi ±' + acc + ' m)' + suffix + '.', 'success');
         }
+
+        // Jika 25 detik belum dapat satelit murni, coba ambil lokasi terakhir yang tersimpan di sistem HP
+        state.fallbackTimer = setTimeout(function () {
+          if (activeGpsWatch !== state || state.bestPos) return;
+          navigator.geolocation.getCurrentPosition(
+            function (cachedPos) {
+              if (activeGpsWatch !== state || state.bestPos) return;
+              finishWithPos(cachedPos, 'Lokasi Terakhir HP');
+            },
+            function () {},
+            { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 }
+          );
+        }, 25000);
 
         state.maxTimer = setTimeout(function () {
           if (state.bestPos) {
             finishWithPos(state.bestPos);
           } else {
+            var errInfo = state.lastErrCode ? (' [Kode ' + state.lastErrCode + ']') : '';
             stopActiveGpsWatch();
-            gpsToast('Satelit GPS belum terkunci (60 dtk). Pastikan GPS HP aktif, pindah ke area terbuka, lalu coba lagi.', 'error');
+            gpsToast('GPS belum terkunci (60 dtk)' + errInfo + '. Matikan Penghemat Baterai, nyalakan GPS di luar ruangan, lalu coba lagi.', 'error');
           }
         }, 60000);
 
@@ -10884,7 +10905,7 @@ function renderJadwalTanam(date) {
               inputLoc.value = pos.coords.latitude.toFixed(6) + ', ' + pos.coords.longitude.toFixed(6);
             }
 
-            if (acc <= 25) {
+            if (acc <= 30) {
               finishWithPos(state.bestPos);
               return;
             }
@@ -10903,19 +10924,13 @@ function renderJadwalTanam(date) {
           },
           function (err) {
             if (activeGpsWatch !== state) return;
+            state.lastErrCode = err && err.code ? err.code : null;
             if (err.code === 1) {
               stopActiveGpsWatch();
               gpsToast('Izin lokasi ditolak. Aktifkan izin Lokasi Presisi (Precise) di pengaturan HP.', 'error');
-            } else if (err.code === 3) {
-              if (state.bestPos) {
-                finishWithPos(state.bestPos);
-              } else {
-                stopActiveGpsWatch();
-                gpsToast('Waktu pencarian satelit habis. Pindah ke area terbuka lalu coba lagi.', 'error');
-              }
             }
           },
-          { enableHighAccuracy: true, timeout: 60000, maximumAge: 15000 }
+          { enableHighAccuracy: true, timeout: 55000, maximumAge: 60000 }
         );
       }
 
@@ -10929,7 +10944,6 @@ function renderJadwalTanam(date) {
         acquireOfflineGps('tanamTagLokasi', btn, '<i class="fa-solid fa-location-crosshairs"></i> <span>Tag Lokasi</span>');
       };
 
-      // Hentikan pencarian GPS otomatis jika modal ditutup
       var origCloseModal = window.SIPETA.closeModal;
       if (typeof origCloseModal === 'function') {
         window.SIPETA.closeModal = function (modalId) {
