@@ -86,6 +86,15 @@
             if (successHandler) successHandler(result);
           })
           .catch(function (err) {
+            // Sinyal putus di tengah jalan (navigator.onLine masih true): masukkan operasi simpan ke antrean
+            if (isWrite && err instanceof TypeError && window.PWA && window.PWA.enqueue) {
+              window.PWA.enqueue(fnName, args).then(function () {
+                if (successHandler) successHandler({ success: true, queued: true, data: args[1] || {} });
+              }).catch(function (e2) {
+                if (failureHandler) failureHandler(e2);
+              });
+              return;
+            }
             // Fallback offline cache untuk getAppData
             if (fnName === 'getAppData' && window.PWA && window.PWA.loadCache) {
               window.PWA.loadCache().then(function (cached) {
