@@ -4242,12 +4242,37 @@
           return false;
         }).catch(function() { return false; });
       }
+      // Logika data: ada sinyal -> otomatis unduh versi terbaru dari server;
+      // offline -> pakai data lokal terakhir. Snapshot lokal ditampilkan
+      // dulu agar aplikasi langsung terbuka, lalu diperbarui di latar
+      // belakang bila online. Antrean offline tetap digabung lewat
+      // offlineOverlay() di loadAllData(), jadi tidak tertimpa.
+      var autoRefreshTimer = null;
+      function adaModalTerbuka() {
+        return !!document.querySelector('[id^="modal"]:not(.hidden)');
+      }
+      function autoRefreshData() {
+        if (!currentUser || !navigator.onLine) return;
+        if (adaModalTerbuka()) return; // jangan ganggu yang sedang input
+        loadAllData();
+      }
+      function jadwalkanAutoRefresh() {
+        if (autoRefreshTimer) clearTimeout(autoRefreshTimer);
+        autoRefreshTimer = setTimeout(autoRefreshData, 3000);
+      }
+      window.addEventListener('online', jadwalkanAutoRefresh);
       function startDataSession(isFreshLogin) {
         if (isFreshLogin) { loadAllData(); return; }
         useLocalSnapshotFallback().then(function(used) {
-          if (used) {
-            showToast('Memakai data lokal (diunduh ' + formatDownloadTime(lastDownloadAt) + '). Tekan Refresh Data untuk memperbarui.', 'success');
-          } else { loadAllData(); }
+          if (navigator.onLine) {
+            // Ada sinyal: tampilkan lokal sekejap (bila ada), lalu update
+            // otomatis ke data terbaru tanpa perlu tekan Refresh Data.
+            loadAllData();
+          } else if (used) {
+            showToast('Offline. Memakai data lokal (diunduh ' + formatDownloadTime(lastDownloadAt) + ').', 'warning');
+          } else {
+            showToast('Offline dan belum ada data lokal. Hubungkan ke internet lalu login untuk mengunduh data.', 'error');
+          }
         });
       }
 
@@ -4277,9 +4302,10 @@
           badge.id = 'sipetaDataBadge';
           badge.type = 'button';
           badge.title = 'Ketuk untuk melihat antrean sinkronisasi';
-          // Kiri bawah, di atas navigasi bawah mobile; tidak menutupi badge
-          // sinkronisasi hybrid di kanan bawah.
-          badge.className = 'fixed left-3 bottom-20 lg:left-4 lg:bottom-4 z-40 px-2.5 py-1.5 rounded-full text-[10px] font-bold shadow-lg flex items-center gap-1.5 bg-slate-900/90 text-slate-100 border border-slate-600/60 backdrop-blur';
+          // Di bagian atas, tepat di bawah header hijau mobile (desktop: di
+          // samping sidebar), agar tidak mengganggu navigasi bawah HP.
+          // Warna putih/slate supaya kontras di atas latar terang maupun hijau.
+          badge.className = 'fixed left-3 top-[4.75rem] lg:left-[17rem] lg:top-3 z-40 px-2.5 py-1.5 rounded-full text-[10px] font-bold shadow-lg flex items-center gap-1.5 bg-white/95 text-slate-800 border border-slate-300 backdrop-blur';
           badge.addEventListener('click', function() { openSyncPanel(); });
           document.body.appendChild(badge);
         }
@@ -4291,7 +4317,7 @@
           if (failedCount > 0) teks += ' \u2022 ' + failedCount + ' gagal sinkron';
           else if (queueCount > 0) teks += ' \u2022 ' + queueCount + ' antre';
           badge.innerHTML = '<span style="width:7px;height:7px;border-radius:9999px;flex:none;background:' +
-            (failedCount > 0 ? '#f87171' : (online ? '#34d399' : '#fbbf24')) + '"></span><span>' + escapeHTML(teks) + '</span>';
+            (failedCount > 0 ? '#f87171' : (online ? '#0284c7' : '#f59e0b')) + '"></span><span>' + escapeHTML(teks) + '</span>';
         }
         render(0, 0);
         if (window.PWA && PWA.getOutbox) {
@@ -4640,7 +4666,15 @@
         gasRun('getAppData', sessionToken).then(function(res) {
           refreshIcons.forEach(function(icon) { icon.classList.remove('fa-spin'); });
           if (res.sessionExpired) {
-            handleSessionExpired();
+            // Sesi server berakhir tetapi data lokal masih ada: tetap pakai
+            // data lokal (jangan hapus snapshot), pengguna bisa login ulang
+            // untuk memperbarui. Tanpa data lokal, perlakukan seperti biasa.
+            if (hasMemoryData) {
+              showToast('Sesi berakhir. Tetap memakai data lokal (diunduh ' + formatDownloadTime(lastDownloadAt) + '); login ulang untuk memperbarui data.', 'warning');
+              updateDataBadge();
+            } else {
+              handleSessionExpired();
+            }
             return;
           }
           if (res.success) {
