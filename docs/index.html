@@ -4302,10 +4302,11 @@
           badge.id = 'sipetaDataBadge';
           badge.type = 'button';
           badge.title = 'Ketuk untuk melihat antrean sinkronisasi';
-          // Di bagian atas, tepat di bawah header hijau mobile (desktop: di
-          // samping sidebar), agar tidak mengganggu navigasi bawah HP.
+          // Pojok kanan atas, tepat di bawah header hijau mobile (desktop:
+          // kanan atas area konten), agar tidak menutupi judul menu di kiri
+          // dan tidak mengganggu navigasi bawah HP.
           // Warna putih/slate supaya kontras di atas latar terang maupun hijau.
-          badge.className = 'fixed left-3 top-[4.75rem] lg:left-[17rem] lg:top-3 z-40 px-2.5 py-1.5 rounded-full text-[10px] font-bold shadow-lg flex items-center gap-1.5 bg-white/95 text-slate-800 border border-slate-300 backdrop-blur';
+          badge.className = 'fixed right-3 top-[4.75rem] lg:right-4 lg:top-3 z-40 px-2.5 py-1.5 rounded-full text-[10px] font-bold shadow-lg flex items-center gap-1.5 bg-white/95 text-slate-800 border border-slate-300 backdrop-blur';
           badge.addEventListener('click', function() { openSyncPanel(); });
           document.body.appendChild(badge);
         }
