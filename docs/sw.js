@@ -1,5 +1,5 @@
-// sw.js - Versi 9.6.1 (offline app shell untuk SIPETA MITRA)
-const CACHE_NAME = 'sipeta-mitra-v9.6.2';
+// sw.js - Versi 9.6.3 (offline app shell untuk SIPETA MITRA)
+const CACHE_NAME = 'sipeta-mitra-v9.6.3';
 
 // File lokal: dicache satu per satu, jika ada yang 404 tidak menggagalkan yang lain
 const LOCAL_SHELL = [
@@ -10,7 +10,8 @@ const LOCAL_SHELL = [
   './pwa.js',
   './gas-bridge.js',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png'
 ];
 
 // Library eksternal yang dibutuhkan tampilan (dicache mode no-cors)
@@ -18,7 +19,10 @@ const CDN_SHELL = [
   'https://cdn.tailwindcss.com',
   'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
-  'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap'
+  'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap',
+  // Logo aplikasi (no-cors/opaque; gagal cache tidak menggagalkan install
+  // karena install memakai Promise.allSettled)
+  'https://lh3.googleusercontent.com/d/16WbVsVEAZEKZP_D8DKLaYShhYSod72n-'
 ];
 
 const BYPASS_HOSTS = [

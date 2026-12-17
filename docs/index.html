@@ -16,7 +16,29 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
-        navigator.serviceWorker.register('./sw.js').catch(function(e) { console.warn('SW gagal didaftarkan', e); });
+        function notifySwUpdate() {
+          if (document.getElementById('swUpdateToast')) return;
+          var el = document.createElement('div');
+          el.id = 'swUpdateToast';
+          el.textContent = 'Versi baru SIPETA MITRA tersedia. Tutup dan buka lagi aplikasi untuk memakainya.';
+          el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:2147483000;max-width:min(92vw,420px);background:#0f172a;color:#d1fae5;border:1px solid rgba(16,185,129,.5);padding:10px 14px;border-radius:12px;font-size:12px;font-weight:600;box-shadow:0 10px 24px rgba(0,0,0,.35);cursor:pointer;text-align:center';
+          el.title = 'Ketuk untuk menutup pemberitahuan ini';
+          el.addEventListener('click', function() { el.remove(); });
+          document.body.appendChild(el);
+          setTimeout(function() { if (el.parentNode) el.remove(); }, 15000);
+        }
+        navigator.serviceWorker.register('./sw.js').then(function(reg) {
+          // Versi baru sudah menunggu dari kunjungan sebelumnya.
+          if (reg.waiting && navigator.serviceWorker.controller) notifySwUpdate();
+          reg.addEventListener('updatefound', function() {
+            var installing = reg.installing;
+            if (!installing) return;
+            installing.addEventListener('statechange', function() {
+              // 'installed' + sudah ada controller = update, bukan pemasangan pertama.
+              if (installing.state === 'installed' && navigator.serviceWorker.controller) notifySwUpdate();
+            });
+          });
+        }).catch(function(e) { console.warn('SW gagal didaftarkan', e); });
       });
     }
   </script>
@@ -76,6 +98,8 @@
     #sidebarNavList::-webkit-scrollbar-thumb:hover {
       background: #10b981;
     }
+    /* Badge antrean lama digabung ke badge data permanen (#sipetaDataBadge) */
+    #pwaOutboxBadge { display: none !important; }
     .fade-in {
       animation: fadeIn 0.2s ease-in-out;
     }
@@ -4015,6 +4039,7 @@
           if (window.PWA && PWA.clearCache) { try { PWA.clearCache(); } catch (e) {} }
           document.getElementById('viewApp').classList.add('hidden');
           document.getElementById('viewLogin').classList.remove('hidden');
+          updateDataBadge();
           document.getElementById('loginPassword').value = '';
           showToast('Anda telah berhasil keluar.', 'success');
         });
@@ -4029,6 +4054,7 @@
         if (window.PWA && PWA.clearCache) { try { PWA.clearCache(); } catch (e) {} }
         document.getElementById('viewApp').classList.add('hidden');
         document.getElementById('viewLogin').classList.remove('hidden');
+        updateDataBadge();
         showToast('Sesi Anda telah berakhir. Silakan login kembali.', 'warning');
       }
 
@@ -4065,6 +4091,7 @@
 
         applyRolePermissions();
         showPage('beranda');
+        updateDataBadge();
         startDataSession(isFreshLogin);
       }
 
@@ -4195,17 +4222,33 @@
           idbPut({ owner: currentUser.username, savedAt: Date.now(), downloadedAt: lastDownloadAt, data: localStore }).catch(function() {});
         }, 600);
       }
+      function formatDownloadTime(ts) {
+        return ts ? new Date(ts).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-';
+      }
+      function applyLocalSnapshot(snap) {
+        localStore = Object.assign(emptyStore(), snap.data);
+        lastDownloadAt = snap.downloadedAt || snap.savedAt || 0;
+        populateFilterDropdowns(); renderCurrentPage();
+        updateDataBadge();
+      }
+      // Pakai snapshot IndexedDB milik user yang sama; resolve(true) bila terpakai.
+      function useLocalSnapshotFallback() {
+        if (!currentUser) return Promise.resolve(false);
+        return idbGet().then(function(snap) {
+          if (snap && snap.data && snap.owner === currentUser.username) {
+            applyLocalSnapshot(snap);
+            return true;
+          }
+          return false;
+        }).catch(function() { return false; });
+      }
       function startDataSession(isFreshLogin) {
         if (isFreshLogin) { loadAllData(); return; }
-        idbGet().then(function(snap) {
-          if (snap && snap.data && snap.owner === currentUser.username) {
-            localStore = Object.assign(emptyStore(), snap.data);
-            lastDownloadAt = snap.downloadedAt || snap.savedAt || 0;
-            populateFilterDropdowns(); renderCurrentPage();
-            var jam = lastDownloadAt ? new Date(lastDownloadAt).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-';
-            showToast('Memakai data lokal (diunduh ' + jam + '). Tekan Refresh Data untuk memperbarui.', 'success');
+        useLocalSnapshotFallback().then(function(used) {
+          if (used) {
+            showToast('Memakai data lokal (diunduh ' + formatDownloadTime(lastDownloadAt) + '). Tekan Refresh Data untuk memperbarui.', 'success');
           } else { loadAllData(); }
-        }).catch(function() { loadAllData(); });
+        });
       }
 
       // 9b. MODE OFFLINE: ID sementara, tampilan gabungan, sinkronisasi antrean
@@ -4218,8 +4261,55 @@
       // 9c. MODE HYBRID (OPTIMISTIC UI + SINKRONISASI LATAR BELAKANG)
       var pendingSyncCount = 0;
 
+      // Badge permanen: umur data lokal + Online/Offline + jumlah antrean.
+      // Klik membuka panel sinkronisasi. Menggantikan badge antrean lama
+      // (#pwaOutboxBadge disembunyikan lewat CSS) agar tidak bertumpuk.
+      var dataBadgeTimer = null;
+      function updateDataBadge() {
+        var badge = document.getElementById('sipetaDataBadge');
+        var appView = document.getElementById('viewApp');
+        if (!currentUser || !appView || appView.classList.contains('hidden')) {
+          if (badge) badge.style.display = 'none';
+          return;
+        }
+        if (!badge) {
+          badge = document.createElement('button');
+          badge.id = 'sipetaDataBadge';
+          badge.type = 'button';
+          badge.title = 'Ketuk untuk melihat antrean sinkronisasi';
+          // Kiri bawah, di atas navigasi bawah mobile; tidak menutupi badge
+          // sinkronisasi hybrid di kanan bawah.
+          badge.className = 'fixed left-3 bottom-20 lg:left-4 lg:bottom-4 z-40 px-2.5 py-1.5 rounded-full text-[10px] font-bold shadow-lg flex items-center gap-1.5 bg-slate-900/90 text-slate-100 border border-slate-600/60 backdrop-blur';
+          badge.addEventListener('click', function() { openSyncPanel(); });
+          document.body.appendChild(badge);
+        }
+        badge.style.display = 'flex';
+        function render(queueCount, failedCount) {
+          var online = navigator.onLine;
+          var umur = lastDownloadAt ? formatDownloadTime(lastDownloadAt) : 'memuat...';
+          var teks = (online ? 'Online' : 'Offline') + ' \u2022 Data ' + umur;
+          if (failedCount > 0) teks += ' \u2022 ' + failedCount + ' gagal sinkron';
+          else if (queueCount > 0) teks += ' \u2022 ' + queueCount + ' antre';
+          badge.innerHTML = '<span style="width:7px;height:7px;border-radius:9999px;flex:none;background:' +
+            (failedCount > 0 ? '#f87171' : (online ? '#34d399' : '#fbbf24')) + '"></span><span>' + escapeHTML(teks) + '</span>';
+        }
+        render(0, 0);
+        if (window.PWA && PWA.getOutbox) {
+          PWA.getOutbox().then(function(items) {
+            var failed = items.filter(function(i) { return i.status === 'failed'; }).length;
+            render(items.length - failed, failed);
+          }).catch(function() {});
+        }
+        if (!dataBadgeTimer) {
+          dataBadgeTimer = setInterval(updateDataBadge, 15000);
+          window.addEventListener('online', updateDataBadge);
+          window.addEventListener('offline', updateDataBadge);
+        }
+      }
+
       function updateHybridBadge() {
         persistLocal();
+        updateDataBadge();
         var badge = document.getElementById('hybridSyncBadge');
         if (!badge) {
           badge = document.createElement('div');
@@ -4253,6 +4343,14 @@
               Object.assign(list[i], opts.recordObj);
               break;
             }
+          }
+          if (targetIndex === -1) {
+            // Record belum ada di lokal (mis. baru terunduh sebagian): tampilkan juga.
+            var editRec = Object.assign({}, opts.recordObj);
+            editRec[idField] = tempId;
+            editRec._pending = true;
+            list.unshift(editRec);
+            targetIndex = 0;
           }
         } else {
           var newRec = Object.assign({}, opts.recordObj);
@@ -4290,17 +4388,19 @@
                 if (realData.Foto_Sebar) list[j].Foto_Sebar = realData.Foto_Sebar;
                 if (realData.Foto_Pembibitan) list[j].Foto_Pembibitan = realData.Foto_Pembibitan;
                 if (realData.Dokumentasi) list[j].Dokumentasi = realData.Dokumentasi;
+                if (realData.Foto_Distribusi) list[j].Foto_Distribusi = realData.Foto_Distribusi;
                 break;
               }
             }
             populateFilterDropdowns();
             renderCurrentPage();
+            updateDataBadge();
             if (res.queued) showToast(OFFLINE_SAVED_MSG, 'warning');
           } else {
             // Rollback otomatis jika ditolak server (misal NIK ganda / Kode Seri duplikat)
             if (isEdit && targetIndex !== -1 && prevSnapshot) {
               list[targetIndex] = prevSnapshot;
-            } else if (!isEdit) {
+            } else {
               for (var k = list.length - 1; k >= 0; k--) {
                 if (list[k][idField] === tempId) { list.splice(k, 1); break; }
               }
@@ -4314,7 +4414,7 @@
           updateHybridBadge();
           if (isEdit && targetIndex !== -1 && prevSnapshot) {
             list[targetIndex] = prevSnapshot;
-          } else if (!isEdit) {
+          } else {
             for (var k = list.length - 1; k >= 0; k--) {
               if (list[k][idField] === tempId) { list.splice(k, 1); break; }
             }
@@ -4334,24 +4434,50 @@
           var d = JSON.parse(JSON.stringify(data));
           function copyInto(dst, src, skipStatus) {
             Object.keys(src).forEach(function(k) {
-              if (k === 'id' || k === '_tmpId' || k === 'tandaTanganPetani' || k === 'tandaTanganFieldForce') return;
+              // Jangan pernah menaruh password / foto besar ke snapshot lokal.
+              if (k === 'id' || k === '_tmpId' || k === 'password' || k === 'Foto_Distribusi' ||
+                  k === 'tandaTanganPetani' || k === 'tandaTanganFieldForce') return;
               if (skipStatus && k === 'status') return;
               dst[k] = src[k];
             });
           }
+          // Pemetaan fungsi antrean -> list lokal, field ID, dan terjemahan
+          // field payload (camelCase) ke field record (PascalCase) bila beda.
+          var overlayMap = {
+            savePetani: { list: d.petani, idField: 'id' },
+            saveLahan: { list: d.lahan, idField: 'id' },
+            saveVerifikasiLahan: { list: d.lahan, idField: 'id' },
+            saveKoordinator: { list: d.koordinators, idField: 'id' },
+            saveDistribusiBenih: { list: d.distribusiBenih, idField: 'ID_Distribusi' },
+            saveUser: { list: d.users, idField: 'id' },
+            saveTrader: { list: d.traders, idField: 'id' },
+            savePenugasanPic: { list: d.picAssignments, idField: 'id' },
+            saveJadwalTanam: { list: d.jadwalTanam, idField: 'ID_Jadwal', fields: {
+              klaster: 'Klaster', kemlokoAwal: 'Kemloko_Awal', kemlokoAkhir: 'Kemloko_Akhir',
+              kenongoAwal: 'Kenongo_Awal', kenongoAkhir: 'Kenongo_Akhir', status: 'Status_Aktif' } },
+            saveInfoTambahan: { list: d.infoTambahan, idField: 'ID_Info', fields: {
+              kategori: 'Kategori', judul: 'Judul', isi: 'Isi_Informasi', status: 'Status_Aktif' } }
+          };
           pending.forEach(function(it) {
             var pl = (it.args && it.args[1]) || {};
-            var list = it.fn === 'savePetani' ? d.petani : (it.fn === 'saveLahan' || it.fn === 'saveVerifikasiLahan') ? d.lahan : it.fn === 'saveKoordinator' ? d.koordinators : null;
+            if (typeof pl !== 'object') return; // mis. foto/TTD profil: tidak di-overlay ke list
+            var map = overlayMap[it.fn];
+            var list = map ? map.list : null;
             if (list) {
-              var row = pl.id ? list.filter(function(x) { return x.id === pl.id; })[0] : null;
+              var rec = {};
+              Object.keys(pl).forEach(function(k) {
+                var target = (map.fields && map.fields[k]) ? map.fields[k] : k;
+                rec[target] = pl[k];
+              });
+              var row = pl.id ? list.filter(function(x) { return x[map.idField] === pl.id; })[0] : null;
               if (row) {
-                copyInto(row, pl, false);
-              } else if (!pl.id && pl._tmpId) {
+                copyInto(row, rec, false);
+              } else if (pl._tmpId) {
                 var n = {};
-                copyInto(n, pl, false);
-                n.id = pl._tmpId;
+                copyInto(n, rec, false);
+                n[map.idField] = pl._tmpId;
                 n._pending = true;
-                if (!n.status) n.status = 'AKTIF';
+                if ((map.idField === 'id') && !n.status) n.status = 'AKTIF';
                 list.push(n);
               }
             } else if (it.fn === 'toggleStatusEntity') {
@@ -4384,10 +4510,27 @@
 
       function describePending(it) {
         var pl = (it.args && it.args[1]) || {};
-        var names = { savePetani: 'Petani', saveLahan: 'Lahan', saveKoordinator: 'Koordinator', toggleStatusEntity: 'Ubah status', saveVerifikasiLahan: 'Verifikasi lahan' };
+        if (typeof pl !== 'object') pl = {};
+        var names = {
+          savePetani: 'Petani', saveLahan: 'Lahan', saveKoordinator: 'Koordinator',
+          toggleStatusEntity: 'Ubah status', saveVerifikasiLahan: 'Verifikasi lahan',
+          saveVerifikasiAdmin: 'Verifikasi admin', saveDistribusiBenih: 'Distribusi benih',
+          saveJadwalTanam: 'Jadwal tanam', saveInfoTambahan: 'Info tambahan',
+          saveUser: 'Pengguna', saveTrader: 'Trader', savePenugasanPic: 'Penugasan PIC',
+          saveStokOpname: 'Stok opname', deleteStokOpname: 'Hapus stok opname',
+          saveSerahTerima: 'Serah terima benih', saveSebarBenih: 'Sebar benih',
+          savePembibitan: 'Pembibitan', savePertanaman: 'Pertanaman',
+          saveProfilPetani: 'Profil petani',
+          updateUserProfilePhoto: 'Foto profil', updateUserSignature: 'Spesimen tanda tangan'
+        };
         var label = names[it.fn] || it.fn;
-        var what = pl.nama || pl.aliasLahan || (it.fn === 'saveVerifikasiLahan' ? (localStore.lahan.filter(function(x) { return x.id === pl.id; })[0] || {}).kodeLahan : '') || pl.id || '';
-        var kind = it.fn === 'saveVerifikasiLahan' ? '' : it.fn === 'toggleStatusEntity' ? (' → ' + (pl.newStatus || '')) : (pl.id && !TMP_RE.test(pl.id) ? ' (ubah)' : ' (baru)');
+        var what = pl.nama || pl.Nama_Petani || pl.aliasLahan || pl.klaster || pl.judul ||
+          pl.fullname || pl.username || pl.name ||
+          (it.fn === 'saveVerifikasiLahan' ? (localStore.lahan.filter(function(x) { return x.id === pl.id; })[0] || {}).kodeLahan : '') ||
+          (it.fn === 'savePenugasanPic' ? ((localStore.users.filter(function(x) { return x.id === pl.userId; })[0] || {}).fullname || pl.userId || '') : '') ||
+          pl.id || '';
+        var noKind = { saveVerifikasiLahan: 1, saveVerifikasiAdmin: 1, updateUserProfilePhoto: 1, updateUserSignature: 1, deleteStokOpname: 1 };
+        var kind = noKind[it.fn] ? '' : it.fn === 'toggleStatusEntity' ? (' \u2192 ' + (pl.newStatus || '')) : (pl.id && !TMP_RE.test(pl.id) ? ' (ubah)' : ' (baru)');
         return label + kind + (what ? ': ' + what : '');
       }
 
@@ -4457,11 +4600,13 @@
           reloadTimer = setTimeout(function() { if (sessionToken) loadAllData(); }, 600);
         }
         window.addEventListener('pwa:synced', function() {
+          updateDataBadge();
           showToast('Data offline berhasil disinkronkan.', 'success');
           scheduleReload();
           PWA.getOutbox().then(function(items) { if (!items.length) { try { localStorage.removeItem('sipeta_idmap'); } catch (e) {} } });
         });
         window.addEventListener('pwa:sync-failed', function(ev) {
+          updateDataBadge();
           showToast('Ada data yang gagal disinkronkan. Ketuk indikator di bawah untuk melihat.', 'error');
           scheduleReload();
         });
@@ -4475,6 +4620,22 @@
       function loadAllData() {
         var refreshIcons = document.querySelectorAll('.fa-arrows-rotate');
         refreshIcons.forEach(function(icon) { icon.classList.add('fa-spin'); });
+        // Belum ada data di memori (mis. login baru): snapshot lokal jadi fallback
+        // agar aplikasi tidak tampil kosong saat sinyal putus di tengah jalan.
+        var hasMemoryData = lastDownloadAt > 0 || Object.keys(localStore).some(function(k) {
+          return Array.isArray(localStore[k]) && localStore[k].length > 0;
+        });
+        function fallbackOrToast(message, type) {
+          if (hasMemoryData) { showToast(message, type); updateDataBadge(); return; }
+          useLocalSnapshotFallback().then(function(used) {
+            if (used) {
+              showToast('Tidak ada sinyal. Memakai data lokal (diunduh ' + formatDownloadTime(lastDownloadAt) + '). Tekan Refresh Data untuk memperbarui.', 'warning');
+            } else {
+              showToast(message, type);
+              updateDataBadge();
+            }
+          });
+        }
 
         gasRun('getAppData', sessionToken).then(function(res) {
           refreshIcons.forEach(function(icon) { icon.classList.remove('fa-spin'); });
@@ -4489,13 +4650,14 @@
               persistLocal();
               populateFilterDropdowns();
               renderCurrentPage();
+              updateDataBadge();
             });
           } else {
-            showToast(res.message, 'error');
+            fallbackOrToast(res.message, 'error');
           }
         }).catch(function(err) {
           refreshIcons.forEach(function(icon) { icon.classList.remove('fa-spin'); });
-          showToast('Tidak ada sinyal. Aplikasi tetap memakai data lokal yang tersimpan.', 'warning');
+          fallbackOrToast('Tidak ada sinyal. Aplikasi tetap memakai data lokal yang tersimpan.', 'warning');
         });
       }
 
@@ -7231,20 +7393,16 @@ function openVerifikasiModal(lahanId) {
           status: status
         };
 
-        gasRun('saveUser', sessionToken, payload).then(function(res) {
-          if (res.sessionExpired) {
-            handleSessionExpired();
-            return;
-          }
-          if (res.success) {
-            showToast('Akun Pengguna berhasil disimpan.', 'success');
-            closeModal('modalPengguna');
-            loadAllData();
-          } else {
-            showToast(res.message, 'error');
-          }
-        }).catch(function(err) {
-          showToast(err.message, 'error');
+        // Optimistic: tampil lokal + snapshot + antrean offline.
+        // Password TIDAK ikut ke record lokal/snapshot.
+        hybridSave({
+          listKey: 'users', idField: 'id', payload: payload,
+          recordObj: {
+            fullname: fullname, username: username, role: role,
+            traderId: traderId, assignedTraders: assignedTraders, status: status
+          },
+          modalId: 'modalPengguna', serverFn: 'saveUser',
+          successMsg: 'Akun Pengguna tersimpan & disinkronkan di latar belakang.'
         });
       }
 
@@ -7324,20 +7482,11 @@ function openVerifikasiModal(lahanId) {
 
         var payload = { id: id, name: name, initial: initial, origin: origin, season: season, status: status };
 
-        gasRun('saveTrader', sessionToken, payload).then(function(res) {
-          if (res.sessionExpired) {
-            handleSessionExpired();
-            return;
-          }
-          if (res.success) {
-            showToast('Data Trader berhasil disimpan.', 'success');
-            closeModal('modalTrader');
-            loadAllData();
-          } else {
-            showToast(res.message, 'error');
-          }
-        }).catch(function(err) {
-          showToast(err.message, 'error');
+        hybridSave({
+          listKey: 'traders', idField: 'id', payload: payload,
+          recordObj: { name: name, initial: initial, origin: origin, season: season, status: status },
+          modalId: 'modalTrader', serverFn: 'saveTrader',
+          successMsg: 'Data Trader tersimpan & disinkronkan di latar belakang.'
         });
       }
 
@@ -7381,20 +7530,11 @@ function openVerifikasiModal(lahanId) {
 
         var payload = { id: id, userId: userId, traderId: traderId, status: status };
 
-        gasRun('savePenugasanPic', sessionToken, payload).then(function(res) {
-          if (res.sessionExpired) {
-            handleSessionExpired();
-            return;
-          }
-          if (res.success) {
-            showToast('Penugasan PIC berhasil disimpan.', 'success');
-            closeModal('modalPenugasanPic');
-            loadAllData();
-          } else {
-            showToast(res.message, 'error');
-          }
-        }).catch(function(err) {
-          showToast(err.message, 'error');
+        hybridSave({
+          listKey: 'picAssignments', idField: 'id', payload: payload,
+          recordObj: { userId: userId, traderId: traderId, status: status },
+          modalId: 'modalPenugasanPic', serverFn: 'savePenugasanPic',
+          successMsg: 'Penugasan PIC tersimpan & disinkronkan di latar belakang.'
         });
       }
 
@@ -8088,20 +8228,16 @@ function openVerifikasiModal(lahanId) {
         if (fileB64) payload.Foto_Distribusi = fileB64;
 
         var btn = document.getElementById('btnSaveDist');
-        btn.innerText = 'Menyimpan...'; btn.disabled = true;
-        gasRun('saveDistribusiBenih', sessionToken, payload).then(function(res) {
-          btn.innerText = 'Simpan Distribusi'; btn.disabled = false;
-          if (res.sessionExpired) { handleSessionExpired(); return; }
-          if (res.success) {
-            showToast('Data Distribusi Benih berhasil disimpan.', 'success');
-            closeModal('modalDistribusiBenih');
-            loadAllData();
-          } else {
-            showToast(res.message, 'error');
-          }
-        }).catch(function(e) {
-          btn.innerText = 'Simpan Distribusi'; btn.disabled = false;
-          showToast(e.message, 'error');
+        btn.innerText = 'Simpan Distribusi'; btn.disabled = false;
+        // Record lokal tanpa foto besar (foto tetap terkirim lewat payload/antrean).
+        var recordDist = Object.assign({}, payload);
+        delete recordDist.id;
+        delete recordDist.Foto_Distribusi;
+        hybridSave({
+          listKey: 'distribusiBenih', idField: 'ID_Distribusi', payload: payload,
+          recordObj: recordDist,
+          modalId: 'modalDistribusiBenih', serverFn: 'saveDistribusiBenih',
+          successMsg: 'Data Distribusi Benih tersimpan & disinkronkan di latar belakang.'
         });
       }
 
@@ -9369,20 +9505,31 @@ function openVerifikasiModal(lahanId) {
           btnSave.disabled = true;
           btnSave.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Menyimpan...</span>';
 
+          // Optimistic: simpan lokal segera (tetap tampil walau offline/antre).
+          var prevSign = currentUser.tandaTangan;
+          currentUser.tandaTangan = b64Sign;
+          try { localStorage.setItem('sipeta_user', JSON.stringify(currentUser)); } catch (e) {}
+
           gasRun('updateUserSignature', sessionToken, b64Sign).then(function(res) {
             btnSave.disabled = false;
             btnSave.innerHTML = '<i class="fa-solid fa-signature"></i> <span>Simpan Spesimen TTD</span>';
             if (res.sessionExpired) { handleSessionExpired(); return; }
             if (res.success) {
-              currentUser.tandaTangan = res.tandaTangan;
-              localStorage.setItem('sipeta_user', JSON.stringify(currentUser));
-              showToast('Spesimen tanda tangan berhasil disimpan.', 'success');
+              // Saat antre (queued), res.tandaTangan kosong: pertahankan versi lokal.
+              if (res.tandaTangan) currentUser.tandaTangan = res.tandaTangan;
+              try { localStorage.setItem('sipeta_user', JSON.stringify(currentUser)); } catch (e) {}
+              updateDataBadge();
+              showToast(res.queued ? OFFLINE_SAVED_MSG : 'Spesimen tanda tangan berhasil disimpan.', res.queued ? 'warning' : 'success');
             } else {
+              currentUser.tandaTangan = prevSign;
+              try { localStorage.setItem('sipeta_user', JSON.stringify(currentUser)); } catch (e) {}
               showToast(res.message || 'Gagal menyimpan spesimen tanda tangan.', 'error');
             }
           }).catch(function(err) {
             btnSave.disabled = false;
             btnSave.innerHTML = '<i class="fa-solid fa-signature"></i> <span>Simpan Spesimen TTD</span>';
+            currentUser.tandaTangan = prevSign;
+            try { localStorage.setItem('sipeta_user', JSON.stringify(currentUser)); } catch (e) {}
             showToast(err.message, 'error');
           });
         }
@@ -9411,24 +9558,41 @@ function openVerifikasiModal(lahanId) {
               canvas.getContext('2d').drawImage(img, 0, 0, w, h);
               var compressed = canvas.toDataURL('image/jpeg', 0.75);
 
+              // Optimistic: avatar lokal langsung berubah (tetap tampil walau offline/antre).
+              var prevFoto = currentUser.foto;
+              currentUser.foto = compressed;
+              try { localStorage.setItem('sipeta_user', JSON.stringify(currentUser)); } catch (errLS) {}
+              renderNavUserAvatar();
+              document.getElementById('upAvatar').innerHTML = renderAvatarHtml(compressed, 'w-16 h-16 ring-2 ring-white/40');
+
               gasRun('updateUserProfilePhoto', sessionToken, compressed).then(function(res) {
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fa-solid fa-camera"></i> <span>Upload / Ganti Foto Profil</span>';
                 e.target.value = '';
                 if (res.sessionExpired) { handleSessionExpired(); return; }
                 if (res.success) {
-                  currentUser.foto = res.foto;
-                  localStorage.setItem('sipeta_user', JSON.stringify(currentUser));
+                  // Saat antre (queued), res.foto kosong: pertahankan versi lokal.
+                  if (res.foto) currentUser.foto = res.foto;
+                  try { localStorage.setItem('sipeta_user', JSON.stringify(currentUser)); } catch (errLS) {}
                   renderNavUserAvatar();
-                  document.getElementById('upAvatar').innerHTML = renderAvatarHtml(res.foto, 'w-16 h-16 ring-2 ring-white/40');
-                  showToast('Foto profil berhasil diperbarui.', 'success');
+                  document.getElementById('upAvatar').innerHTML = renderAvatarHtml(currentUser.foto, 'w-16 h-16 ring-2 ring-white/40');
+                  updateDataBadge();
+                  showToast(res.queued ? OFFLINE_SAVED_MSG : 'Foto profil berhasil diperbarui.', res.queued ? 'warning' : 'success');
                 } else {
+                  currentUser.foto = prevFoto;
+                  try { localStorage.setItem('sipeta_user', JSON.stringify(currentUser)); } catch (errLS) {}
+                  renderNavUserAvatar();
+                  document.getElementById('upAvatar').innerHTML = renderAvatarHtml(prevFoto || '', 'w-16 h-16 ring-2 ring-white/40');
                   showToast(res.message || 'Gagal memperbarui foto profil.', 'error');
                 }
               }).catch(function(err) {
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fa-solid fa-camera"></i> <span>Upload / Ganti Foto Profil</span>';
                 e.target.value = '';
+                currentUser.foto = prevFoto;
+                try { localStorage.setItem('sipeta_user', JSON.stringify(currentUser)); } catch (errLS) {}
+                renderNavUserAvatar();
+                document.getElementById('upAvatar').innerHTML = renderAvatarHtml(prevFoto || '', 'w-16 h-16 ring-2 ring-white/40');
                 showToast(err.message, 'error');
               });
             };
@@ -9984,16 +10148,16 @@ function renderJadwalTanam(date) {
           status: document.getElementById('jdwStatus').value
         };
         var btn = document.getElementById('btnSaveJadwal');
-        btn.disabled = true; btn.innerText = 'Menyimpan...';
-        gasRun('saveJadwalTanam', sessionToken, payload).then(function(res) {
-          btn.disabled = false; btn.innerText = 'Simpan Jadwal';
-          if (res.sessionExpired) { handleSessionExpired(); return; }
-          if (res.success) {
-            showToast('Jadwal Tanam berhasil diperbarui.', 'success');
-            closeModal('modalJadwalTanam');
-            loadAllData();
-          } else showToast(res.message, 'error');
-        }).catch(function(e) { btn.disabled = false; btn.innerText = 'Simpan Jadwal'; showToast(e.message, 'error'); });
+        btn.disabled = false; btn.innerText = 'Simpan Jadwal';
+        hybridSave({
+          listKey: 'jadwalTanam', idField: 'ID_Jadwal', payload: payload,
+          recordObj: {
+            Klaster: payload.klaster, Kemloko_Awal: payload.kemlokoAwal, Kemloko_Akhir: payload.kemlokoAkhir,
+            Kenongo_Awal: payload.kenongoAwal, Kenongo_Akhir: payload.kenongoAkhir, Status_Aktif: payload.status
+          },
+          modalId: 'modalJadwalTanam', serverFn: 'saveJadwalTanam',
+          successMsg: 'Jadwal Tanam tersimpan & disinkronkan di latar belakang.'
+        });
       }
 
       function openInfoModal() {
@@ -10024,16 +10188,16 @@ function renderJadwalTanam(date) {
           status: document.getElementById('infoStatus').value
         };
         var btn = document.getElementById('btnSaveInfo');
-        btn.disabled = true; btn.innerText = 'Menyimpan...';
-        gasRun('saveInfoTambahan', sessionToken, payload).then(function(res) {
-          btn.disabled = false; btn.innerText = 'Simpan Informasi';
-          if (res.sessionExpired) { handleSessionExpired(); return; }
-          if (res.success) {
-            showToast('Informasi Tambahan berhasil disimpan.', 'success');
-            closeModal('modalInfoTambahan');
-            loadAllData();
-          } else showToast(res.message, 'error');
-        }).catch(function(e) { btn.disabled = false; btn.innerText = 'Simpan Informasi'; showToast(e.message, 'error'); });
+        btn.disabled = false; btn.innerText = 'Simpan Informasi';
+        hybridSave({
+          listKey: 'infoTambahan', idField: 'ID_Info', payload: payload,
+          recordObj: {
+            Kategori: payload.kategori, Judul: payload.judul,
+            Isi_Informasi: payload.isi, Status_Aktif: payload.status
+          },
+          modalId: 'modalInfoTambahan', serverFn: 'saveInfoTambahan',
+          successMsg: 'Informasi Tambahan tersimpan & disinkronkan di latar belakang.'
+        });
       }
 
       // ================= MODUL GAP: PERTANAMAN =================
