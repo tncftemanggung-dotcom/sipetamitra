@@ -2718,6 +2718,34 @@
             <input type="number" step="0.01" id="distLuas" required readonly class="w-full p-2 border bg-slate-100 rounded border-slate-300 font-bold text-emerald-700">
           </div>
 
+          <!-- ALAMAT KHUSUS NON MITRA -->
+          <div id="distAlamatPetaniBox" class="col-span-2 sm:col-span-3 hidden">
+            <label class="font-bold text-amber-700">Alamat Petani (Non Mitra) *</label>
+            <div class="grid grid-cols-2 gap-3 mt-1">
+              <div>
+                <label class="font-semibold text-slate-500">Desa *</label>
+                <input type="text" id="distDesaPetani" class="w-full p-2 border rounded border-slate-300 uppercase" placeholder="DESA PETANI">
+              </div>
+              <div>
+                <label class="font-semibold text-slate-500">Kecamatan *</label>
+                <input type="text" id="distKecamatanPetani" class="w-full p-2 border rounded border-slate-300 uppercase" placeholder="KECAMATAN PETANI">
+              </div>
+            </div>
+          </div>
+          <div id="distAlamatLahanBox" class="col-span-2 sm:col-span-3 hidden">
+            <label class="font-bold text-amber-700">Alamat Lahan (Non Mitra) *</label>
+            <div class="grid grid-cols-2 gap-3 mt-1">
+              <div>
+                <label class="font-semibold text-slate-500">Desa *</label>
+                <input type="text" id="distDesaLahan" class="w-full p-2 border rounded border-slate-300 uppercase" placeholder="DESA LAHAN">
+              </div>
+              <div>
+                <label class="font-semibold text-slate-500">Kecamatan *</label>
+                <input type="text" id="distKecamatanLahan" class="w-full p-2 border rounded border-slate-300 uppercase" placeholder="KECAMATAN LAHAN">
+              </div>
+            </div>
+          </div>
+
           <div>
             <label class="font-bold">Nama Fielder</label>
             <input type="text" id="distFielder" readonly class="w-full p-2 border bg-slate-100 rounded text-slate-600">
@@ -3317,6 +3345,30 @@
                 <option value="140">140</option>
                 <option value="150">150</option>
               </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- FOTO PERTANAMAN (KAMERA / GALERI, TIDAK WAJIB) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+          <div>
+            <label class="font-bold">FOTO TANAMAN <span class="text-slate-400 font-semibold">(Kamera / Galeri)</span></label>
+            <div class="flex items-center gap-3 mt-1">
+              <div id="tanamFotoTanamanPreview" class="w-14 h-14 rounded-xl overflow-hidden border border-slate-200 flex-none bg-slate-100 flex items-center justify-center text-slate-400">
+                <i class="fa-solid fa-camera"></i>
+              </div>
+              <input type="file" id="tanamFotoTanamanFile" accept="image/*" class="w-full p-2 border border-slate-300 rounded text-xs">
+              <input type="hidden" id="tanamFotoTanamanBase64">
+            </div>
+          </div>
+          <div>
+            <label class="font-bold">FOTO HAMPARAN <span class="text-slate-400 font-semibold">(Kamera / Galeri)</span></label>
+            <div class="flex items-center gap-3 mt-1">
+              <div id="tanamFotoHamparanPreview" class="w-14 h-14 rounded-xl overflow-hidden border border-slate-200 flex-none bg-slate-100 flex items-center justify-center text-slate-400">
+                <i class="fa-solid fa-camera"></i>
+              </div>
+              <input type="file" id="tanamFotoHamparanFile" accept="image/*" class="w-full p-2 border border-slate-300 rounded text-xs">
+              <input type="hidden" id="tanamFotoHamparanBase64">
             </div>
           </div>
         </div>
@@ -4416,6 +4468,8 @@
                 if (realData.Foto_Pembibitan) list[j].Foto_Pembibitan = realData.Foto_Pembibitan;
                 if (realData.Dokumentasi) list[j].Dokumentasi = realData.Dokumentasi;
                 if (realData.Foto_Distribusi) list[j].Foto_Distribusi = realData.Foto_Distribusi;
+                if (realData.Foto_Tanaman) list[j].Foto_Tanaman = realData.Foto_Tanaman;
+                if (realData.Foto_Hamparan) list[j].Foto_Hamparan = realData.Foto_Hamparan;
                 break;
               }
             }
@@ -4463,6 +4517,7 @@
             Object.keys(src).forEach(function(k) {
               // Jangan pernah menaruh password / foto besar ke snapshot lokal.
               if (k === 'id' || k === '_tmpId' || k === 'password' || k === 'Foto_Distribusi' ||
+                  k === 'Foto_Tanaman' || k === 'Foto_Hamparan' ||
                   k === 'tandaTanganPetani' || k === 'tandaTanganFieldForce') return;
               if (skipStatus && k === 'status') return;
               dst[k] = src[k];
@@ -4476,6 +4531,7 @@
             saveVerifikasiLahan: { list: d.lahan, idField: 'id' },
             saveKoordinator: { list: d.koordinators, idField: 'id' },
             saveDistribusiBenih: { list: d.distribusiBenih, idField: 'ID_Distribusi' },
+            savePertanaman: { list: d.pertanaman, idField: 'ID_Pertanaman' },
             saveUser: { list: d.users, idField: 'id' },
             saveTrader: { list: d.traders, idField: 'id' },
             savePenugasanPic: { list: d.picAssignments, idField: 'id' },
@@ -8024,7 +8080,10 @@ function openVerifikasiModal(lahanId) {
             '<tr class="hover:bg-slate-50 border-b">' +
               '<td class="p-3 font-medium">' + escapeHTML(d.Tanggal_Distribusi) + '<br><span class="text-[10px] text-emerald-700 font-bold">' + escapeHTML(d.Periode_Mingguan) + '</span></td>' +
               '<td class="p-3">' + badgeStatus + '<br><span class="text-[10px] font-bold text-slate-600">' + escapeHTML(d.Trader) + '</span></td>' +
-              '<td class="p-3 font-semibold text-slate-800">' + escapeHTML(d.Nama_Petani) + '<br><span class="text-[10px] text-slate-400">' + escapeHTML(d.Petani_ID || '-') + ' &bull; ' + escapeHTML(d.Nama_Koordinator || 'Non Mitra') + '</span></td>' +
+              '<td class="p-3 font-semibold text-slate-800">' + escapeHTML(d.Nama_Petani) + '<br><span class="text-[10px] text-slate-400">' + escapeHTML(d.Petani_ID || '-') + ' &bull; ' + escapeHTML(d.Nama_Koordinator || 'Non Mitra') + '</span>' +
+                ((d.Desa_Petani || d.Kecamatan_Petani) ? '<br><span class="text-[10px] text-amber-700 font-semibold">Alamat Petani: ' + escapeHTML([d.Desa_Petani, d.Kecamatan_Petani].filter(Boolean).join(', ')) + '</span>' : '') +
+                ((d.Desa_Lahan || d.Kecamatan_Lahan) ? '<br><span class="text-[10px] text-amber-700 font-semibold">Alamat Lahan: ' + escapeHTML([d.Desa_Lahan, d.Kecamatan_Lahan].filter(Boolean).join(', ')) + '</span>' : '') +
+              '</td>' +
               '<td class="p-3">' + escapeHTML(d.Cluster_Dominan) + '<br><span class="text-[10px] font-mono font-bold text-emerald-700">' + formatLuas(d.Luas_Ha, d.Petani_ID) + ' Ha</span></td>' +
               '<td class="p-3">' + escapeHTML(d.Varietas) + '<br><span class="font-mono text-[10px] font-bold text-amber-700">Kemasan: ' + escapeHTML(d.No_Kemasan) + '</span></td>' +
               '<td class="p-3 font-mono font-bold text-blue-700">' + escapeHTML(d.Berat_Gram) + ' gr</td>' +
@@ -8075,6 +8134,16 @@ function openVerifikasiModal(lahanId) {
         var elKodeSeri = document.getElementById('distKodeSeri');
         var elCluster = document.getElementById('distCluster');
         var elLuas = document.getElementById('distLuas');
+
+        // Alamat Petani & Alamat Lahan hanya untuk NON MITRA.
+        ['distAlamatPetaniBox', 'distAlamatLahanBox'].forEach(function(id) {
+          document.getElementById(id).classList.toggle('hidden', !isNonMitra);
+        });
+        ['distDesaPetani', 'distKecamatanPetani', 'distDesaLahan', 'distKecamatanLahan'].forEach(function(id) {
+          var el = document.getElementById(id);
+          el.required = isNonMitra;
+          el.disabled = !isNonMitra;
+        });
 
         if (isNonMitra) {
           elKoor.disabled = true; elKoor.value = '';
@@ -8226,6 +8295,10 @@ function openVerifikasiModal(lahanId) {
           document.getElementById('distNamaPetani').value = d.Nama_Petani;
           document.getElementById('distCluster').value = d.Cluster_Dominan;
           document.getElementById('distLuas').value = d.Luas_Ha;
+          document.getElementById('distDesaPetani').value = d.Desa_Petani || '';
+          document.getElementById('distKecamatanPetani').value = d.Kecamatan_Petani || '';
+          document.getElementById('distDesaLahan').value = d.Desa_Lahan || '';
+          document.getElementById('distKecamatanLahan').value = d.Kecamatan_Lahan || '';
         }
 
         document.getElementById('distTanggal').value = d.Tanggal_Distribusi ? String(d.Tanggal_Distribusi).slice(0, 10) : '';
@@ -8239,6 +8312,14 @@ function openVerifikasiModal(lahanId) {
 
       function saveDistribusiBenih() {
         var isNonMitra = document.getElementById('distStatus').value === 'NON MITRA';
+        var desaPetani = document.getElementById('distDesaPetani').value.trim().toUpperCase();
+        var kecamatanPetani = document.getElementById('distKecamatanPetani').value.trim().toUpperCase();
+        var desaLahan = document.getElementById('distDesaLahan').value.trim().toUpperCase();
+        var kecamatanLahan = document.getElementById('distKecamatanLahan').value.trim().toUpperCase();
+        if (isNonMitra && (!desaPetani || !kecamatanPetani || !desaLahan || !kecamatanLahan)) {
+          showToast('Untuk NON MITRA, Alamat Petani (Desa & Kecamatan) dan Alamat Lahan (Desa & Kecamatan) wajib diisi.', 'error');
+          return;
+        }
         var payload = {
           id: document.getElementById('distId').value,
           Status: document.getElementById('distStatus').value,
@@ -8250,6 +8331,10 @@ function openVerifikasiModal(lahanId) {
           Kode_Seri: isNonMitra ? '' : document.getElementById('distKodeSeri').value,
           Cluster_Dominan: document.getElementById('distCluster').value.toUpperCase(),
           Luas_Ha: document.getElementById('distLuas').value,
+          Desa_Petani: isNonMitra ? desaPetani : '',
+          Kecamatan_Petani: isNonMitra ? kecamatanPetani : '',
+          Desa_Lahan: isNonMitra ? desaLahan : '',
+          Kecamatan_Lahan: isNonMitra ? kecamatanLahan : '',
           Nama_Fielder: document.getElementById('distFielder').value,
           PIC_Kemitraan: document.getElementById('distPic').value,
           Tanggal_Distribusi: document.getElementById('distTanggal').value,
@@ -8310,6 +8395,20 @@ function openVerifikasiModal(lahanId) {
         if (e.target.id === 'distFile') {
           var f2 = e.target.files[0]; if (!f2) return;
           compressImageFile(f2, 450, 0.7, function(b64) { document.getElementById('distFileBase64').value = b64; });
+        }
+        if (e.target.id === 'tanamFotoTanamanFile') {
+          var fT = e.target.files[0]; if (!fT) return;
+          compressImageFile(fT, 450, 0.7, function(b64) {
+            document.getElementById('tanamFotoTanamanBase64').value = b64;
+            document.getElementById('tanamFotoTanamanPreview').innerHTML = '<img src="' + b64 + '" class="w-full h-full object-cover">';
+          });
+        }
+        if (e.target.id === 'tanamFotoHamparanFile') {
+          var fH = e.target.files[0]; if (!fH) return;
+          compressImageFile(fH, 450, 0.7, function(b64) {
+            document.getElementById('tanamFotoHamparanBase64').value = b64;
+            document.getElementById('tanamFotoHamparanPreview').innerHTML = '<img src="' + b64 + '" class="w-full h-full object-cover">';
+          });
         }
         if (e.target.id === 'koorFotoFile') {
           var fK = e.target.files[0]; if (!fK) return;
@@ -10351,6 +10450,10 @@ function renderJadwalTanam(date) {
         initTanamDropdownStatics();
         document.getElementById('formPertanaman').reset();
         document.getElementById('tanamId').value = '';
+        document.getElementById('tanamFotoTanamanBase64').value = '';
+        document.getElementById('tanamFotoHamparanBase64').value = '';
+        document.getElementById('tanamFotoTanamanPreview').innerHTML = '<i class="fa-solid fa-camera"></i>';
+        document.getElementById('tanamFotoHamparanPreview').innerHTML = '<i class="fa-solid fa-camera"></i>';
         document.getElementById('modalTanamTitle').innerText = id ? 'Edit Data Pertanaman' : 'Tambah Data Pertanaman';
 
         // Auto-fill Trader, Field Force, PIC sesuai user login
@@ -10417,6 +10520,14 @@ function renderJadwalTanam(date) {
             document.getElementById('tanamTanamanSari').value = rec.Tanaman_Tumpangsari || '';
             onTanamTumpangsariChange();
             document.getElementById('tanamUmurSari').value = rec.Umur_Tanaman_Tumpangsari !== '' ? String(rec.Umur_Tanaman_Tumpangsari) : '';
+            if (rec.Foto_Tanaman && String(rec.Foto_Tanaman).length > 10) {
+              document.getElementById('tanamFotoTanamanBase64').value = rec.Foto_Tanaman;
+              document.getElementById('tanamFotoTanamanPreview').innerHTML = '<img src="' + escapeHTML(rec.Foto_Tanaman) + '" class="w-full h-full object-cover">';
+            }
+            if (rec.Foto_Hamparan && String(rec.Foto_Hamparan).length > 10) {
+              document.getElementById('tanamFotoHamparanBase64').value = rec.Foto_Hamparan;
+              document.getElementById('tanamFotoHamparanPreview').innerHTML = '<img src="' + escapeHTML(rec.Foto_Hamparan) + '" class="w-full h-full object-cover">';
+            }
           }
         } else {
           onTanamLokasiChange();
@@ -10633,11 +10744,21 @@ function renderJadwalTanam(date) {
           Umur_Tanaman_Tumpangsari: document.getElementById('tanamUmurSari').value
         };
 
+        // Foto baru (base64) atau URL foto existing dipertahankan di payload;
+        // record lokal hanya menyimpan URL, bukan base64 besar.
+        var fotoTanaman = document.getElementById('tanamFotoTanamanBase64').value;
+        var fotoHamparan = document.getElementById('tanamFotoHamparanBase64').value;
+        if (fotoTanaman) payload.Foto_Tanaman = fotoTanaman;
+        if (fotoHamparan) payload.Foto_Hamparan = fotoHamparan;
+        var recordTanam = Object.assign({}, payload, { ID_Pertanaman: payload.id });
+        if (fotoTanaman && fotoTanaman.indexOf('data:') === 0) delete recordTanam.Foto_Tanaman;
+        if (fotoHamparan && fotoHamparan.indexOf('data:') === 0) delete recordTanam.Foto_Hamparan;
+
         hybridSave({
           listKey: 'pertanaman',
           idField: 'ID_Pertanaman',
           payload: payload,
-          recordObj: Object.assign({}, payload, { ID_Pertanaman: payload.id }),
+          recordObj: recordTanam,
           modalId: 'modalPertanaman',
           serverFn: 'savePertanaman',
           successMsg: 'Data Pertanaman tersimpan & disinkronkan di latar belakang.'
