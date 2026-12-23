@@ -1,4 +1,4 @@
-// gas-bridge.js - Versi 9.6 (Sinkron dengan Index_9.6.html & code_gs(9.6).js)
+// gas-bridge.js - Versi 9.7 (Sinkron dengan Index_9.6.html & code_gs(9.6).js)
 (function () {
   'use strict';
 
@@ -13,6 +13,7 @@
     'saveUser',
     'saveTrader',
     'savePenugasanPic',
+    'saveDeadlineRegistrasi',
     'saveVerifikasiLahan',
     'saveVerifikasiAdmin',
     'saveStokOpname',

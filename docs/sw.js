@@ -1,5 +1,5 @@
-// sw.js - Versi 9.6.3 (offline app shell untuk SIPETA MITRA)
-const CACHE_NAME = 'sipeta-mitra-v9.6.3';
+// sw.js - Versi 9.7.0 (offline app shell untuk SIPETA MITRA)
+const CACHE_NAME = 'sipeta-mitra-v9.7.0';
 
 // File lokal: dicache satu per satu, jika ada yang 404 tidak menggagalkan yang lain
 const LOCAL_SHELL = [

@@ -1278,6 +1278,20 @@
             </button>
           </div>
 
+          <!-- KARTU DEADLINE REGISTRASI (ADMIN ONLY) -->
+          <div id="cardDeadlineRegistrasi" class="hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-800">Deadline Registrasi Koordinator, Petani & Lahan</h3>
+              <p class="text-xs text-slate-500">Setelah lewat tanggal ini, selain Admin dan PIC hanya bisa melihat data.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="date" id="inputDeadlineRegistrasi" class="text-xs px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500">
+              <button type="button" onclick="window.SIPETA.saveDeadlineRegistrasi()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-sm">Simpan Deadline</button>
+              <button type="button" onclick="window.SIPETA.hapusDeadlineRegistrasi()" class="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 rounded-lg text-xs font-semibold">Hapus Deadline</button>
+            </div>
+            <p id="infoDeadlineRegistrasi" class="text-xs font-semibold text-emerald-700"></p>
+          </div>
+
           <!-- KARTU 1: PENGATURAN JADWAL TANAM -->
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
             <div class="flex justify-between items-center">
@@ -4253,6 +4267,92 @@
         }
       }
 
+      // 8B. DEADLINE REGISTRASI (KOORDINATOR, PETANI, LAHAN)
+      var PESAN_REGISTRASI_SELESAI = 'Masa registrasi sudah selesai, silahkan menghubungi admin.';
+
+      function isRegistrasiTerkunci() {
+        if (!currentUser || currentUser.role === 'ADMIN' || currentUser.role === 'PIC') return false;
+        var deadline = localStore.deadlineRegistrasi;
+        if (!deadline) return false;
+        var hariIni = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); // tanggal WIB
+        return hariIni > deadline;
+      }
+
+      function isRegistrasiReadOnly() {
+        if (!currentUser) return true;
+        return currentUser.role === 'TRADER' || currentUser.role === 'MANAGER' || isRegistrasiTerkunci();
+      }
+
+      // Dipakai di awal fungsi tambah/edit/status/simpan. true = aksi dibatalkan.
+      function tolakJikaRegistrasiTerkunci() {
+        if (!isRegistrasiTerkunci()) return false;
+        showToast(PESAN_REGISTRASI_SELESAI, 'warning');
+        return true;
+      }
+
+      // Sembunyikan tombol tambah & tampilkan peringatan di halaman registrasi.
+      function applyRegistrasiLock() {
+        if (!currentUser) return;
+        var terkunci = isRegistrasiTerkunci();
+        ['btnAddKoordinator', 'btnAddPetani', 'btnAddLahan'].forEach(function(id) {
+          var btn = document.getElementById(id);
+          if (btn) btn.style.display = isRegistrasiReadOnly() ? 'none' : 'inline-flex';
+        });
+        ['pageKoordinator', 'pagePetani', 'pageLahan'].forEach(function(pageId) {
+          var page = document.getElementById(pageId);
+          if (!page) return;
+          var banner = page.querySelector('.banner-registrasi');
+          if (!banner) {
+            banner = document.createElement('div');
+            banner.className = 'banner-registrasi bg-amber-50 border border-amber-300 text-amber-800 rounded-xl px-4 py-3 text-xs font-semibold flex items-center gap-2';
+            banner.innerHTML = '<i class="fa-solid fa-lock"></i><span>' + PESAN_REGISTRASI_SELESAI + '</span>';
+            page.insertBefore(banner, page.children[1] || null);
+          }
+          banner.classList.toggle('hidden', !terkunci);
+        });
+      }
+
+      // Pengaturan deadline (khusus ADMIN) di halaman Jadwal & Info.
+      function renderDeadlineConfig() {
+        var card = document.getElementById('cardDeadlineRegistrasi');
+        if (!card) return;
+        card.classList.toggle('hidden', !currentUser || currentUser.role !== 'ADMIN');
+        var input = document.getElementById('inputDeadlineRegistrasi');
+        var deadline = localStore.deadlineRegistrasi || '';
+        if (document.activeElement !== input) input.value = deadline;
+        document.getElementById('infoDeadlineRegistrasi').textContent = deadline
+          ? 'Deadline aktif: ' + new Date(deadline + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) + ' (sampai pukul 23.59 WIB)'
+          : 'Belum ada deadline. Registrasi terbuka.';
+      }
+
+      function kirimDeadlineRegistrasi(deadline) {
+        gasRun('saveDeadlineRegistrasi', sessionToken, { deadline: deadline }).then(function(res) {
+          if (res && res.sessionExpired) { handleSessionExpired(); return; }
+          if (!res || !res.success || res.queued) {
+            showToast(res && res.queued ? 'Deadline akan tersimpan setelah ada sinyal.' : ('Gagal menyimpan: ' + (res && res.message ? res.message : 'Ditolak server')), res && res.queued ? 'warning' : 'error');
+            return;
+          }
+          localStore.deadlineRegistrasi = deadline;
+          persistLocal();
+          document.getElementById('inputDeadlineRegistrasi').blur();
+          renderCurrentPage();
+          showToast(deadline ? 'Deadline registrasi disimpan.' : 'Deadline registrasi dihapus.', 'success');
+        }).catch(function(err) {
+          showToast('Gagal menyimpan: ' + (err.message || 'Koneksi terputus'), 'error');
+        });
+      }
+
+      function saveDeadlineRegistrasi() {
+        var deadline = document.getElementById('inputDeadlineRegistrasi').value;
+        if (!deadline) { showToast('Pilih tanggal deadline dulu.', 'warning'); return; }
+        kirimDeadlineRegistrasi(deadline);
+      }
+
+      function hapusDeadlineRegistrasi() {
+        if (!confirm('Hapus deadline? Registrasi akan terbuka kembali untuk semua.')) return;
+        kirimDeadlineRegistrasi('');
+      }
+
       // 9. DATA STORE LOKAL & OPTIMISTIC CACHE
       var localStore = {
         traders: [], koordinators: [], petani: [], lahan: [], users: [], picAssignments: [], stokOpname: [], serahTerima: [], distribusiBenih: [], sebarBenih: [], pembibitan: [], pertanaman: [], jadwalTanam: [], infoTambahan: [], profilPetani: []
@@ -4261,7 +4361,7 @@
       // 9a. DATA LOKAL PERMANEN (IndexedDB): data diunduh sekali di awal sesi login
       var IDB_NAME = 'sipeta_local'; var IDB_STORE = 'snapshot'; var IDB_KEY = 'main';
       var lastDownloadAt = 0; var persistTimer = null;
-      function emptyStore() { return { traders: [], koordinators: [], petani: [], lahan: [], users: [], picAssignments: [], stokOpname: [], serahTerima: [], distribusiBenih: [], sebarBenih: [], pembibitan: [], pertanaman: [], jadwalTanam: [], infoTambahan: [], profilPetani: [] }; }
+      function emptyStore() { return { traders: [], koordinators: [], petani: [], lahan: [], users: [], picAssignments: [], stokOpname: [], serahTerima: [], distribusiBenih: [], sebarBenih: [], pembibitan: [], pertanaman: [], jadwalTanam: [], infoTambahan: [], profilPetani: [], deadlineRegistrasi: '' }; }
       function idbOpen() { return new Promise(function(resolve, reject) { if (!window.indexedDB) { reject(new Error('IndexedDB tidak tersedia')); return; } var req = indexedDB.open(IDB_NAME, 1); req.onupgradeneeded = function() { req.result.createObjectStore(IDB_STORE); }; req.onsuccess = function() { resolve(req.result); }; req.onerror = function() { reject(req.error); }; }); }
       function idbGet() { return idbOpen().then(function(db) { return new Promise(function(resolve, reject) { var r = db.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get(IDB_KEY); r.onsuccess = function() { resolve(r.result || null); }; r.onerror = function() { reject(r.error); }; }); }); }
       function idbPut(val) { return idbOpen().then(function(db) { return new Promise(function(resolve, reject) { var tx = db.transaction(IDB_STORE, 'readwrite'); tx.objectStore(IDB_STORE).put(val, IDB_KEY); tx.oncomplete = function() { resolve(); }; tx.onerror = function() { reject(tx.error); }; }); }); }
@@ -4603,7 +4703,7 @@
           saveStokOpname: 'Stok opname', deleteStokOpname: 'Hapus stok opname',
           saveSerahTerima: 'Serah terima benih', saveSebarBenih: 'Sebar benih',
           savePembibitan: 'Pembibitan', savePertanaman: 'Pertanaman',
-          saveProfilPetani: 'Profil petani',
+          saveProfilPetani: 'Profil petani', saveDeadlineRegistrasi: 'Deadline registrasi',
           updateUserProfilePhoto: 'Foto profil', updateUserSignature: 'Spesimen tanda tangan'
         };
         var label = names[it.fn] || it.fn;
@@ -4612,7 +4712,7 @@
           (it.fn === 'saveVerifikasiLahan' ? (localStore.lahan.filter(function(x) { return x.id === pl.id; })[0] || {}).kodeLahan : '') ||
           (it.fn === 'savePenugasanPic' ? ((localStore.users.filter(function(x) { return x.id === pl.userId; })[0] || {}).fullname || pl.userId || '') : '') ||
           pl.id || '';
-        var noKind = { saveVerifikasiLahan: 1, saveVerifikasiAdmin: 1, updateUserProfilePhoto: 1, updateUserSignature: 1, deleteStokOpname: 1 };
+        var noKind = { saveVerifikasiLahan: 1, saveVerifikasiAdmin: 1, updateUserProfilePhoto: 1, updateUserSignature: 1, deleteStokOpname: 1, saveDeadlineRegistrasi: 1 };
         var kind = noKind[it.fn] ? '' : it.fn === 'toggleStatusEntity' ? (' \u2192 ' + (pl.newStatus || '')) : (pl.id && !TMP_RE.test(pl.id) ? ' (ubah)' : ' (baru)');
         return label + kind + (what ? ': ' + what : '');
       }
@@ -4868,6 +4968,7 @@
       }
 
       function renderCurrentPage() {
+        applyRegistrasiLock();
         if (activePage === 'beranda') renderBeranda();
         if (activePage === 'dashboard') renderDashboard();
         if (activePage === 'koordinator') renderKoordinator();
@@ -5629,7 +5730,7 @@
         var kw = (document.getElementById('filterKoorKeyword').value || '').toLowerCase();
         var trd = document.getElementById('filterKoorTrader').value;
         var st = document.getElementById('filterKoorStatus').value;
-        var isReadOnly = currentUser.role === 'TRADER' || currentUser.role === 'MANAGER';
+        var isReadOnly = isRegistrasiReadOnly();
 
         var list = localStore.koordinators.filter(function(k) {
           var matchKw = !kw || k.nama.toLowerCase().indexOf(kw) !== -1 || k.nik.indexOf(kw) !== -1 || k.kodeSeri.toLowerCase().indexOf(kw) !== -1 || k.noHp.indexOf(kw) !== -1;
@@ -5697,7 +5798,7 @@
         var stPetani = document.getElementById('filterPetaniStatusPetani').value;
         var stAktif = document.getElementById('filterPetaniStatusAktif').value;
         var trdFilter = document.getElementById('filterPetaniTrader') ? document.getElementById('filterPetaniTrader').value : '';
-        var isReadOnly = currentUser.role === 'TRADER' || currentUser.role === 'MANAGER';
+        var isReadOnly = isRegistrasiReadOnly();
 
         container.innerHTML = '';
 
@@ -5866,7 +5967,7 @@
         var kw = (document.getElementById('filterLahanKeyword').value || '').toLowerCase();
         var kep = document.getElementById('filterLahanKepemilikan').value;
         var st = document.getElementById('filterLahanStatusAktif').value;
-        var isReadOnly = currentUser.role === 'TRADER' || currentUser.role === 'MANAGER';
+        var isReadOnly = isRegistrasiReadOnly();
 
         container.innerHTML = '';
         var totalRendered = 0;
@@ -6546,6 +6647,7 @@ function openVerifikasiModal(lahanId) {
 
       // 15. FORM SAVE ACTIONS & OPTIMISTIC UPDATES
       function saveKoordinator() {
+        if (tolakJikaRegistrasiTerkunci()) return;
         var id = document.getElementById('koorId').value;
         var traderId = document.getElementById('koorTrader').value;
         var nama = document.getElementById('koorNama').value.trim();
@@ -6597,6 +6699,7 @@ function openVerifikasiModal(lahanId) {
       }
 
       function savePetani() {
+        if (tolakJikaRegistrasiTerkunci()) return;
         var id = document.getElementById('petaniId').value;
         var koorId = document.getElementById('petaniKoordinator').value;
         var traderId = document.getElementById('petaniTraderId').value;
@@ -6652,6 +6755,7 @@ function openVerifikasiModal(lahanId) {
       }
 
       function saveLahan() {
+        if (tolakJikaRegistrasiTerkunci()) return;
         var id = document.getElementById('lahanId').value;
         var petaniId = document.getElementById('lahanPetani').value;
         var aliasLahan = document.getElementById('lahanAlias').value.trim().toUpperCase();
@@ -6704,6 +6808,7 @@ function openVerifikasiModal(lahanId) {
       }
 
       function toggleStatus(entityType, id, newStatus) {
+        if (tolakJikaRegistrasiTerkunci()) return;
         var list = localStore[entityType] || [];
         var item = list.find(function(x) { return x.id === id; });
 
@@ -7052,6 +7157,7 @@ function openVerifikasiModal(lahanId) {
 
       // 18. MODAL MANAGERS & UTILITY SIGNATURE
       function openKoordinatorModal() {
+        if (tolakJikaRegistrasiTerkunci()) return;
         document.getElementById('formKoordinator').reset();
         document.getElementById('koorId').value = '';
         document.getElementById('koorFotoBase64').value = '';
@@ -7071,6 +7177,7 @@ function openVerifikasiModal(lahanId) {
       }
 
       function editKoordinator(id) {
+        if (tolakJikaRegistrasiTerkunci()) return;
         var k = localStore.koordinators.find(function(item) { return item.id === id; });
         if (!k) return;
         document.getElementById('koorId').value = k.id;
@@ -7100,6 +7207,7 @@ function openVerifikasiModal(lahanId) {
       }
 
       function openPetaniModal() {
+        if (tolakJikaRegistrasiTerkunci()) return;
         document.getElementById('formPetani').reset();
         document.getElementById('petaniId').value = '';
         document.getElementById('petaniProfilPetani').value = '';
@@ -7121,6 +7229,7 @@ function openVerifikasiModal(lahanId) {
       }
 
       function editPetani(id) {
+        if (tolakJikaRegistrasiTerkunci()) return;
         var p = localStore.petani.find(function(item) { return item.id === id; });
         if (!p) return;
         document.getElementById('petaniId').value = p.id;
@@ -7161,6 +7270,7 @@ function openVerifikasiModal(lahanId) {
       }
 
       function openLahanModal() {
+        if (tolakJikaRegistrasiTerkunci()) return;
         document.getElementById('formLahan').reset();
         document.getElementById('lahanId').value = '';
         document.getElementById('lahanNomorUrut').value = '1';
@@ -7202,6 +7312,7 @@ function openVerifikasiModal(lahanId) {
       }
 
       function editLahan(id) {
+        if (tolakJikaRegistrasiTerkunci()) return;
         var l = localStore.lahan.find(function(item) { return item.id === id; });
         if (!l) return;
         document.getElementById('lahanId').value = l.id;
@@ -10209,6 +10320,7 @@ function renderJadwalTanam(date) {
       }
 
       function renderBerandaConfig() {
+        renderDeadlineConfig();
         var tbJ = document.getElementById('tbodyAdminJadwalTanam');
         var tbI = document.getElementById('tbodyAdminInfoTambahan');
 
@@ -10955,6 +11067,8 @@ function renderJadwalTanam(date) {
 
       // EXPOSE FUNGSI GLOBAL KE WINDOW UNTUK EVENT HANDLER HTML
       window.SIPETA = {
+        saveDeadlineRegistrasi: saveDeadlineRegistrasi,
+        hapusDeadlineRegistrasi: hapusDeadlineRegistrasi,
         loadBerandaWeather: loadBerandaWeather,
         openJadwalModal: openJadwalModal,
         editJadwalTanam: editJadwalTanam,
